@@ -1,0 +1,41 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "group:all"
+  ],
+  "forkProcessing": "enabled",
+  "enabledManagers": [
+    "custom.regex",
+    "github-actions"
+  ],
+  "packageRules": [
+    {
+      "description": "The other workflows come from the VICE repository",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchFileNames": [
+        "!.github/workflows/build.yml"
+      ],
+      "enabled": false
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Firmware of the sd2iec for the tests",
+      "managerFilePatterns": [
+        "/^Makefile$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\w+ = (?<currentValue>\\S+)"
+      ],
+      "extractVersionTemplate": "^(?<version>.+)\\+lcd$"
+    }
+  ],
+  "schedule": [
+    "after 4am and before 8am"
+  ],
+  "timezone": "UTC"
+}
