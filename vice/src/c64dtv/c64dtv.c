@@ -1063,6 +1063,7 @@ static drive_type_info_t drive_type_info_list[] = {
     { DRIVE_NAME_2000, DRIVE_TYPE_2000 },
     { DRIVE_NAME_4000, DRIVE_TYPE_4000 },
     { DRIVE_NAME_CMDHD, DRIVE_TYPE_CMDHD },
+    { DRIVE_NAME_SD2IEC, DRIVE_TYPE_SD2IEC },
     { NULL, -1 }
 };
 

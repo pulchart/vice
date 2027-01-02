@@ -42,6 +42,11 @@ libdriveiec_a_SOURCES = \
 	memiec.h \
 	pc8477.c \
 	pc8477.h \
+	sd2iec-board.c \
+	sd2iec-board.h \
+	sd2iec-font.h \
+	sd2iec.c \
+	sd2iec.h \
 	via1d1541.c \
 	via1d1541.h \
 	via4000.c \

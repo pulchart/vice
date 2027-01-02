@@ -69,6 +69,7 @@
 #include "drivedoswidget.h"
 #include "driveextendpolicywidget.h"
 #include "drivefixedsizewidget.h"
+#include "drivesd2iecwidget.h"
 #include "driveidlemethodwidget.h"
 #include "drivemodelwidget.h"
 #include "driveparallelcablewidget.h"
@@ -145,6 +146,9 @@ static GtkWidget *drive_device_type_label[NUM_DISK_UNITS];
 
 /** \brief  Drive fixed-size widgets */
 static GtkWidget *drive_size[NUM_DISK_UNITS];
+
+/** \brief  References to the settings of an sd2iec */
+static GtkWidget *drive_sd2iec[NUM_DISK_UNITS];
 
 
 /** \brief  Determine if the current machine supports IEC
@@ -238,6 +242,12 @@ static void on_model_changed(GtkWidget *widget, gpointer user_data)
     option = drive_idle[unit - DRIVE_UNIT_MIN];
     if (option != NULL) {
         gtk_widget_set_sensitive(option, drive_check_idle_method(model));
+    }
+
+    /* sd2iec */
+    option = drive_sd2iec[unit - DRIVE_UNIT_MIN];
+    if (option != NULL) {
+        drive_sd2iec_widget_update(option, model);
     }
 
     /* RAM extensions */
@@ -753,6 +763,10 @@ static GtkWidget *create_stack_child_widget(int unit)
     right_row  = create_right_layout(right_grid, unit);
     gtk_grid_attach(GTK_GRID(stack_grid), left_grid,  0, 0, 1, 1);
     gtk_grid_attach(GTK_GRID(stack_grid), right_grid, 1, 0, 1, 1);
+    if (resources_exists("Drive8SD2IECBoard")) {
+        drive_sd2iec[unit - DRIVE_UNIT_MIN] = drive_sd2iec_widget_create(unit);
+        gtk_grid_attach(GTK_GRID(stack_grid), drive_sd2iec[unit - DRIVE_UNIT_MIN], 0, 1, 2, 1);
+    }
     g_object_set_data(G_OBJECT(stack_grid), "UnitNumber", GINT_TO_POINTER(unit));
 
     switch (machine_class) {

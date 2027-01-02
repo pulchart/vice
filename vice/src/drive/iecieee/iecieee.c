@@ -29,6 +29,7 @@
 #include "drive.h"
 #include "drivetypes.h"
 #include "iecieee.h"
+#include "sd2iec.h"
 #include "types.h"
 #include "via.h"
 #include "viad.h"
@@ -42,6 +43,7 @@ void iecieee_drive_init(struct diskunit_context_s *drv)
 void iecieee_drive_shutdown(struct diskunit_context_s *drv)
 {
     viacore_shutdown(drv->via2);
+    sd2iec_shutdown(drv);
 }
 
 void iecieee_drive_reset(struct diskunit_context_s *drv)
@@ -61,11 +63,17 @@ void iecieee_drive_reset(struct diskunit_context_s *drv)
         viacore_disable(drv->via2);
         break;
     }
+    if (drv->type == DRIVE_TYPE_SD2IEC) {
+        sd2iec_reset(drv->sd2iec);
+    } else {
+        sd2iec_power_off(drv->sd2iec);
+    }
 }
 
 void iecieee_drive_setup_context(struct diskunit_context_s *drv)
 {
     via2d_setup_context(drv);
+    sd2iec_setup_context(drv);
 }
 
 int iecieee_drive_snapshot_read(struct diskunit_context_s *ctxptr,
@@ -80,6 +88,11 @@ int iecieee_drive_snapshot_read(struct diskunit_context_s *ctxptr,
     case DRIVE_TYPE_1571CR:
     case DRIVE_TYPE_2031:
         if (viacore_snapshot_read_module(ctxptr->via2, s) < 0) {
+            return -1;
+        }
+        break;
+    case DRIVE_TYPE_SD2IEC:
+        if (sd2iec_snapshot_read_module(ctxptr->sd2iec, s) < 0) {
             return -1;
         }
         break;
@@ -102,6 +115,11 @@ int iecieee_drive_snapshot_write(struct diskunit_context_s *ctxptr,
     case DRIVE_TYPE_1571CR:
     case DRIVE_TYPE_2031:
         if (viacore_snapshot_write_module(ctxptr->via2, s) < 0) {
+            return -1;
+        }
+        break;
+    case DRIVE_TYPE_SD2IEC:
+        if (sd2iec_snapshot_write_module(ctxptr->sd2iec, s) < 0) {
             return -1;
         }
         break;

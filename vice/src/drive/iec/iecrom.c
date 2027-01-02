@@ -294,6 +294,8 @@ int iecrom_check_loaded(unsigned int type)
                 return -1;
             }
             break;
+        case DRIVE_TYPE_SD2IEC:             /* the firmware can come later */
+            break;
         case DRIVE_TYPE_ANY:
             if ((!rom1540_loaded && !rom1541_loaded && !rom1541ii_loaded && !rom1570_loaded
                  && !rom1571_loaded && !rom1581_loaded && !rom2000_loaded)

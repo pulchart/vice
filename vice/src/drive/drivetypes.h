@@ -163,6 +163,7 @@ struct via_context_s;
 struct pc8477_s;
 struct wd1770_s;
 struct cmdhd_context_s;
+struct sd2iec_context_s;
 
 typedef struct diskunit_context_s {
     unsigned int mynumber;    /* 0 ... NUM_DISK_UNITS-1 */
@@ -184,6 +185,7 @@ typedef struct diskunit_context_s {
     struct pc8477_s *pc8477;
     struct wd1770_s *wd1770;
     struct cmdhd_context_s *cmdhd;
+    struct sd2iec_context_s *sd2iec;
 
     /* Here is some data which used to be stored in drives[0]. */
 

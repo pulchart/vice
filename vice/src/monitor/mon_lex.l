@@ -244,6 +244,7 @@ HDIGIT  [0-9a-f]
         updb            { BEGIN(INITIAL);       return CMD_UPDB; }
         verify|v        { BEGIN(FNAME);         return CMD_VERIFY; }
         watch|w         { BEGIN(INITIAL);       return CMD_WATCH; }
+        sd2iec          { BEGIN(ROL);           return CMD_SD2IEC; }
         warp            { BEGIN(INITIAL);       return CMD_WARP; }
 
         yydebug         {

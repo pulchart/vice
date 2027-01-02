@@ -111,6 +111,7 @@ libarch_a_SOURCES = \
 	uisidattach.c \
 	uismartattach.c \
 	uisnapshot.c \
+	uisd2iec.c \
 	uistatusbar.c \
 	uitapeattach.c \
 	uitapecreate.c \
@@ -199,6 +200,7 @@ EXTRA_DIST = \
 	uisidattach.h \
 	uismartattach.h \
 	uisnapshot.h \
+	uisd2iec.h \
 	uistatusbar.h \
 	uitapeattach.h \
 	uitapecreate.h \

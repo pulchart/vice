@@ -31,6 +31,7 @@
 
 void mon_drive_block_cmd(int op, int track, int sector, MON_ADDR addr);
 void mon_drive_execute_disk_cmd(char *cmd);
+void mon_drive_sd2iec(const char *args);
 void mon_drive_list(int drive_number);
 
 /* FIXME: this function should perhaps live elsewhere */

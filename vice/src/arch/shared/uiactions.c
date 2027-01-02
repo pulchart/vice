@@ -238,6 +238,23 @@ static const ui_action_info_private_t action_info_list[] = {
     { ACTION_RESET_DRIVE_11_CONFIG,  "reset-drive-11-config",   "Reset drive 11 in configuration mode", VICE_MACHINE_ALL^VICE_MACHINE_VSID },
     { ACTION_RESET_DRIVE_11_INSTALL, "reset-drive-11-install",  "Reset drive 11 in installation mode",  VICE_MACHINE_ALL^VICE_MACHINE_VSID },
 
+    { ACTION_SD2IEC_HOME_8,        "sd2iec-home-8",         "Press both buttons of sd2iec 8",      VICE_MACHINE_ALL^VICE_MACHINE_VSID },
+    { ACTION_SD2IEC_NEXT_8,        "sd2iec-next-8",         "Press button Next of sd2iec 8",       VICE_MACHINE_ALL^VICE_MACHINE_VSID },
+    { ACTION_SD2IEC_PREV_8,        "sd2iec-prev-8",         "Press button Prev of sd2iec 8",       VICE_MACHINE_ALL^VICE_MACHINE_VSID },
+    { ACTION_SD2IEC_SELECT_8,        "sd2iec-select-8",       "Press button Select of sd2iec 8",     VICE_MACHINE_ALL^VICE_MACHINE_VSID },
+    { ACTION_SD2IEC_HOME_9,        "sd2iec-home-9",         "Press both buttons of sd2iec 9",      VICE_MACHINE_ALL^VICE_MACHINE_VSID },
+    { ACTION_SD2IEC_NEXT_9,        "sd2iec-next-9",         "Press button Next of sd2iec 9",       VICE_MACHINE_ALL^VICE_MACHINE_VSID },
+    { ACTION_SD2IEC_PREV_9,        "sd2iec-prev-9",         "Press button Prev of sd2iec 9",       VICE_MACHINE_ALL^VICE_MACHINE_VSID },
+    { ACTION_SD2IEC_SELECT_9,        "sd2iec-select-9",       "Press button Select of sd2iec 9",     VICE_MACHINE_ALL^VICE_MACHINE_VSID },
+    { ACTION_SD2IEC_HOME_10,       "sd2iec-home-10",        "Press both buttons of sd2iec 10",     VICE_MACHINE_ALL^VICE_MACHINE_VSID },
+    { ACTION_SD2IEC_NEXT_10,       "sd2iec-next-10",        "Press button Next of sd2iec 10",      VICE_MACHINE_ALL^VICE_MACHINE_VSID },
+    { ACTION_SD2IEC_PREV_10,       "sd2iec-prev-10",        "Press button Prev of sd2iec 10",      VICE_MACHINE_ALL^VICE_MACHINE_VSID },
+    { ACTION_SD2IEC_SELECT_10,       "sd2iec-select-10",      "Press button Select of sd2iec 10",    VICE_MACHINE_ALL^VICE_MACHINE_VSID },
+    { ACTION_SD2IEC_HOME_11,       "sd2iec-home-11",        "Press both buttons of sd2iec 11",     VICE_MACHINE_ALL^VICE_MACHINE_VSID },
+    { ACTION_SD2IEC_NEXT_11,       "sd2iec-next-11",        "Press button Next of sd2iec 11",      VICE_MACHINE_ALL^VICE_MACHINE_VSID },
+    { ACTION_SD2IEC_PREV_11,       "sd2iec-prev-11",        "Press button Prev of sd2iec 11",      VICE_MACHINE_ALL^VICE_MACHINE_VSID },
+    { ACTION_SD2IEC_SELECT_11,       "sd2iec-select-11",      "Press button Select of sd2iec 11",    VICE_MACHINE_ALL^VICE_MACHINE_VSID },
+
     /* quit emulator */
     { ACTION_QUIT,              "quit",                 "Quit emulator",                        VICE_MACHINE_ALL },
 

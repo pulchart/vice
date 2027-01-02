@@ -8,6 +8,7 @@ MISC_DOX = \
 	iec-bus.txt \
 	joystick.md \
 	Release-Howto.txt \
+	sd2iec.md \
 	vice.texi \
 	gpl.texi
 

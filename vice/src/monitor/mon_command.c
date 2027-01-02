@@ -796,6 +796,13 @@ static const mon_cmds_t mon_cmd_array[] = {
       FILENAME_ARG
     },
 
+    { "sd2iec", "",
+      "<device> [next|prev|home|select]",
+      "Show the display of an sd2iec and the problems with its files, or press one of its buttons. 'home' presses"
+      " Next and Prev together.",
+      NO_FILENAME_ARG
+    },
+
     { "tapectrl", "",
       "<Command>",
       "Control the datasette. Valid commands: "

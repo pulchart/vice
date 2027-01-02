@@ -52,6 +52,28 @@
  * $VICERES DosName1570             x64 x64sc x64dtv xscpu64 x128 xplus4 xvic
  * $VICERES DosName1571             x64 x64sc x64dtv xscpu64 x128 xplus4 xvic
  * $VICERES DosName1571cr           x128
+ * $VICERES DosNameSD2IECLarsP      -vsid
+ * $VICERES DosNameSD2IECLarsPLCD   -vsid
+ * $VICERES DosNameSD2IECLarsPOLED  -vsid
+ * $VICERES DosNameSD2IECEvo2       -vsid
+ * $VICERES DosNameSD2IECEvo2LCD    -vsid
+ * $VICERES DosNameSD2IECEvo2OLED   -vsid
+ * $VICERES DosNameSD2IECPlus       -vsid
+ * $VICERES DosNameSD2IECSW1        -vsid
+ * $VICERES DosNameSD2IECSW2        -vsid
+ * $VICERES DosNameSD2IECPetSDPlus  -vsid
+ * $VICERES DosNameSD2IECCbmSDMini  -vsid
+ * $VICERES EEPROMNameSD2IECLarsP       -vsid
+ * $VICERES EEPROMNameSD2IECLarsPLCD    -vsid
+ * $VICERES EEPROMNameSD2IECLarsPOLED   -vsid
+ * $VICERES EEPROMNameSD2IECEvo2        -vsid
+ * $VICERES EEPROMNameSD2IECEvo2LCD     -vsid
+ * $VICERES EEPROMNameSD2IECEvo2OLED    -vsid
+ * $VICERES EEPROMNameSD2IECPlus        -vsid
+ * $VICERES EEPROMNameSD2IECSW1         -vsid
+ * $VICERES EEPROMNameSD2IECSW2         -vsid
+ * $VICERES EEPROMNameSD2IECPetSDPlus   -vsid
+ * $VICERES EEPROMNameSD2IECCbmSDMini   -vsid
  * $VICERES DosName1581             x64 x64sc x64dtv xscpu64 x128 xplus4 xvic
  * $VICERES DosName2031             -vsid
  * $VICERES DosName2040             -vsid
@@ -98,6 +120,7 @@
 #include <gtk/gtk.h>
 #include <stdbool.h>
 
+#include "archdep_user_state_path.h"
 #include "debug_gtk3.h"
 #include "drive.h"
 #include "lastdir.h"
@@ -248,8 +271,41 @@ static const drive_exp_rom_t drive_exp_rom_list[] = {
     { "StarDOS",                "DriveStarDosName" },
 };
 
+/** \brief  List of sd2iec boards and the resources of their firmware */
+static const drive_exp_rom_t sd2iec_rom_list[] = {
+    { "LarsP",        "DosNameSD2IECLarsP" },
+    { "LarsP LCD",    "DosNameSD2IECLarsPLCD" },
+    { "LarsP OLED",   "DosNameSD2IECLarsPOLED" },
+    { "evo2",         "DosNameSD2IECEvo2" },
+    { "evo2 LCD",     "DosNameSD2IECEvo2LCD" },
+    { "evo2 OLED",    "DosNameSD2IECEvo2OLED" },
+    { "sd2iec-plus",  "DosNameSD2IECPlus" },
+    { "sw1",          "DosNameSD2IECSW1" },
+    { "sw2",          "DosNameSD2IECSW2" },
+    { "petSD+",       "DosNameSD2IECPetSDPlus" },
+    { "cbmSD-mini",   "DosNameSD2IECCbmSDMini" },
+};
+
+/** \brief  List of sd2iec boards and the resources of their EEPROM */
+static const drive_exp_rom_t sd2iec_eeprom_list[] = {
+    { "LarsP",        "EEPROMNameSD2IECLarsP" },
+    { "LarsP LCD",    "EEPROMNameSD2IECLarsPLCD" },
+    { "LarsP OLED",   "EEPROMNameSD2IECLarsPOLED" },
+    { "evo2",         "EEPROMNameSD2IECEvo2" },
+    { "evo2 LCD",     "EEPROMNameSD2IECEvo2LCD" },
+    { "evo2 OLED",    "EEPROMNameSD2IECEvo2OLED" },
+    { "sd2iec-plus",  "EEPROMNameSD2IECPlus" },
+    { "sw1",          "EEPROMNameSD2IECSW1" },
+    { "sw2",          "EEPROMNameSD2IECSW2" },
+    { "petSD+",       "EEPROMNameSD2IECPetSDPlus" },
+    { "cbmSD-mini",   "EEPROMNameSD2IECCbmSDMini" },
+};
+
 /** \brief  Patterns for the ROM file chooser widgets */
 static const char *rom_patterns[] = { "*.bin", "*.rom", NULL };
+
+/** \brief  Patterns for the EEPROM file chooser widgets */
+static const char *eeprom_patterns[] = { "*.eeprom", "*.bin", NULL };
 
 /** \brief  Patterns for the ROM set file dialogs */
 static const char *romset_patterns[] = { "*.vrs", NULL };
@@ -274,6 +330,15 @@ static GtkWidget *drive_roms;
  * GtkListBoxRow containing a GtkExpander containing a GtkListBox.
  */
 static GtkWidget *drive_exp_roms;
+
+/** \brief  sd2iec ROMs widget
+ *
+ * GtkListBoxRow containing a GtkExpander containing a GtkListBox.
+ */
+static GtkWidget *sd2iec_roms;
+
+/** \brief  sd2iec EEPROMs widget, its files are not part of a ROM set */
+static GtkWidget *sd2iec_eeproms;
 
 /** \brief  Last directory used in a ROM set file dialog */
 static gchar *last_directory;
@@ -312,6 +377,7 @@ static void on_load_romset_callback(GtkDialog *dialog,
         expandable_list_sync_resources(machine_roms);
         expandable_list_sync_resources(drive_roms);
         expandable_list_sync_resources(drive_exp_roms);
+        expandable_list_sync_resources(sd2iec_roms);
         g_free(filename);
     }
     gtk_widget_destroy(GTK_WIDGET(dialog));
@@ -393,7 +459,7 @@ static void on_save_romset_clicked(GtkButton *self, gpointer data)
 
 /** \brief  Handler for the 'clicked' event of the "Reset to defaults" button
  *
- * Resets all ROM resources to factory values.
+ * Resets all ROM and EEPROM resources to factory values.
  *
  * \param[in]   self    button (ignored)
  * \param[in]   data    extra event data (unused)
@@ -401,7 +467,10 @@ static void on_save_romset_clicked(GtkButton *self, gpointer data)
 static void on_reset_to_defaults_clicked(GtkButton *self, gpointer data)
 {
     const char **roms = get_all_resource_names();
+    const char **eeproms = expandable_list_get_resources(sd2iec_eeproms);
 
+    roms = string_list_append_list(roms, eeproms);
+    lib_free(eeproms);
     if (roms != NULL) {
         int i;
 
@@ -419,6 +488,8 @@ static void on_reset_to_defaults_clicked(GtkButton *self, gpointer data)
         expandable_list_sync_resources(machine_roms);
         expandable_list_sync_resources(drive_roms);
         expandable_list_sync_resources(drive_exp_roms);
+        expandable_list_sync_resources(sd2iec_roms);
+        expandable_list_sync_resources(sd2iec_eeproms);
     }
 }
 
@@ -572,11 +643,14 @@ static const char **get_all_resource_names(void)
     const char **allroms   = expandable_list_get_resources(machine_roms);
     const char **driveroms = expandable_list_get_resources(drive_roms);
     const char **drexproms = expandable_list_get_resources(drive_exp_roms);
+    const char **sd2iecroms = expandable_list_get_resources(sd2iec_roms);
 
     allroms = string_list_append_list(allroms, driveroms);
     lib_free(driveroms);
     allroms = string_list_append_list(allroms, drexproms);
     lib_free(drexproms);
+    allroms = string_list_append_list(allroms, sd2iecroms);
+    lib_free(sd2iecroms);
 
     return allroms;
 }
@@ -731,15 +805,23 @@ static GtkWidget *expandable_list_get_chooser_by_resource(GtkWidget  *list,
     return chooser;
 }
 
-/** \brief  Add resource file chooser with label to a ROMs section
+/** \brief  Add resource file chooser with label to a section
  *
- * \param[in]   list            ROMs section
+ * \param[in]   list            section
  * \param[in]   label_text      text for the label
  * \param[in]   resource_name   resource name for the resource file chooser
+ * \param[in]   kind            kind of the files for the texts
+ * \param[in]   patterns        patterns of the files
+ * \param[in]   action          file chooser action
+ *
+ * \return  file chooser
  */
-static void add_rom_chooser(GtkWidget  *list,
-                            const char *label_text,
-                            const char *resource_name)
+static GtkWidget *add_file_chooser(GtkWidget             *list,
+                                   const char            *label_text,
+                                   const char            *resource_name,
+                                   const char            *kind,
+                                   const char           **patterns,
+                                   GtkFileChooserAction   action)
 {
     GtkWidget *listrow;
     GtkWidget *grid;
@@ -749,12 +831,12 @@ static void add_rom_chooser(GtkWidget  *list,
     GtkWidget *eject;
     GtkWidget *expander;
     GtkWidget *rom_list;
+    char       text[64];
 
     listrow = gtk_list_box_row_new();
     grid    = gtk_grid_new();
     label   = label_helper(label_text, GTK_ALIGN_START);
-    chooser = vice_gtk3_resource_filechooser_new(resource_name,
-                                                 GTK_FILE_CHOOSER_ACTION_OPEN);
+    chooser = vice_gtk3_resource_filechooser_new(resource_name, action);
 
     /* set up the label: we need to use xalign here to force left alignment
      * since we set a fixed size and the normal alignment is ignored */
@@ -763,11 +845,10 @@ static void add_rom_chooser(GtkWidget  *list,
     gtk_widget_set_margin_start(label, 8);
 
     /* set up the file chooser widget */
-    vice_gtk3_resource_filechooser_set_filter(chooser,
-                                             "ROM files",
-                                             rom_patterns,
-                                             TRUE);
-    vice_gtk3_resource_filechooser_set_custom_title(chooser, "Select ROM file");
+    g_snprintf(text, sizeof text, "%s files", kind);
+    vice_gtk3_resource_filechooser_set_filter(chooser, text, patterns, TRUE);
+    g_snprintf(text, sizeof text, "Select %s file", kind);
+    vice_gtk3_resource_filechooser_set_custom_title(chooser, text);
     gtk_widget_set_halign(chooser, GTK_ALIGN_FILL);
     g_signal_connect(G_OBJECT(chooser),
                      "drag-data-received",
@@ -786,7 +867,8 @@ static void add_rom_chooser(GtkWidget  *list,
     /* set up unload button */
     eject = gtk_button_new_from_icon_name("media-eject-symbolic",
                                           GTK_ICON_SIZE_SMALL_TOOLBAR);
-    gtk_widget_set_tooltip_text(eject, "Unload ROM");
+    g_snprintf(text, sizeof text, "Unload %s", kind);
+    gtk_widget_set_tooltip_text(eject, text);
     g_signal_connect(G_OBJECT(eject),
                      "clicked",
                      G_CALLBACK(on_eject_icon_clicked),
@@ -801,6 +883,19 @@ static void add_rom_chooser(GtkWidget  *list,
     gtk_grid_attach(GTK_GRID(grid), eject,   3, 0, 1, 1);
     gtk_container_add(GTK_CONTAINER(listrow), grid);
     gtk_list_box_insert(GTK_LIST_BOX(rom_list), listrow, -1);
+    return chooser;
+}
+/** \brief  Add resource file chooser with label to a ROMs section
+ *
+ * \param[in]   list            ROMs section
+ * \param[in]   label_text      text for the label
+ * \param[in]   resource_name   resource name for the resource file chooser
+ */
+static void add_rom_chooser(GtkWidget  *list,
+                            const char *label_text,
+                            const char *resource_name)
+{
+    add_file_chooser(list, label_text, resource_name, "ROM", rom_patterns, GTK_FILE_CHOOSER_ACTION_OPEN);
 }
 /* }}} */
 
@@ -849,9 +944,17 @@ GtkWidget *settings_rom_widget_create(GtkWidget *parent)
     machine_roms   = expandable_list_new("Machine ROMs");
     drive_roms     = expandable_list_new("Drive ROMs");
     drive_exp_roms = expandable_list_new("Drive expansion ROMs");
+    sd2iec_roms    = expandable_list_new("sd2iec ROMs");
+    sd2iec_eeproms = expandable_list_new("sd2iec EEPROMs");
     gtk_container_add(GTK_CONTAINER(root_list), machine_roms);
     gtk_container_add(GTK_CONTAINER(root_list), drive_roms);
     gtk_container_add(GTK_CONTAINER(root_list), drive_exp_roms);
+    gtk_container_add(GTK_CONTAINER(root_list), sd2iec_roms);
+    gtk_container_add(GTK_CONTAINER(root_list), sd2iec_eeproms);
+    if (!resources_exists(sd2iec_rom_list[0].resource)) {
+        gtk_widget_set_no_show_all(sd2iec_roms, TRUE);
+        gtk_widget_set_no_show_all(sd2iec_eeproms, TRUE);
+    }
 
     /* add machine ROMs */
     for (i = 0; i < ARRAY_LEN(machine_rom_list); i++) {
@@ -877,6 +980,30 @@ GtkWidget *settings_rom_widget_create(GtkWidget *parent)
             add_rom_chooser(drive_exp_roms,
                             drive_exp_rom_list[i].name,
                             drive_exp_rom_list[i].resource);
+        }
+    }
+
+    /* add sd2iec EEPROMs */
+    for (i = 0; i < ARRAY_LEN(sd2iec_eeprom_list); i++) {
+        if (resources_exists(sd2iec_eeprom_list[i].resource)) {
+            GtkWidget *chooser = add_file_chooser(sd2iec_eeproms,
+                                                  sd2iec_eeprom_list[i].name,
+                                                  sd2iec_eeprom_list[i].resource,
+                                                  "EEPROM",
+                                                  eeprom_patterns,
+                                                  GTK_FILE_CHOOSER_ACTION_SAVE);
+
+            /* where a name without a directory is */
+            vice_gtk3_resource_filechooser_set_directory(chooser, archdep_user_state_path());
+        }
+    }
+
+    /* add sd2iec ROMs */
+    for (i = 0; i < ARRAY_LEN(sd2iec_rom_list); i++) {
+        if (resources_exists(sd2iec_rom_list[i].resource)) {
+            add_rom_chooser(sd2iec_roms,
+                            sd2iec_rom_list[i].name,
+                            sd2iec_rom_list[i].resource);
         }
     }
 

@@ -119,6 +119,16 @@ const ui_menu_entry_t c128_rom_menu[] = {
         .callback = submenu_callback,
         .data     = (ui_callback_data_t)c128_drive_rom_menu
     },
+    {   .string   = "sd2iec ROMs",
+        .type     = MENU_ENTRY_SUBMENU,
+        .callback = submenu_callback,
+        .data     = (ui_callback_data_t)sd2iec_rom_menu
+    },
+    {   .string   = "sd2iec EEPROMs",
+        .type     = MENU_ENTRY_SUBMENU,
+        .callback = submenu_callback,
+        .data     = (ui_callback_data_t)sd2iec_eeprom_menu
+    },
     {   .string   = "Function ROMs",
         .type     = MENU_ENTRY_SUBMENU,
         .callback = submenu_callback,
@@ -236,6 +246,16 @@ const ui_menu_entry_t c64_vic20_rom_menu[] = {
         .callback = submenu_callback,
         .data     = (ui_callback_data_t)iec_ieee_drive_rom_menu
     },
+    {   .string   = "sd2iec ROMs",
+        .type     = MENU_ENTRY_SUBMENU,
+        .callback = submenu_callback,
+        .data     = (ui_callback_data_t)sd2iec_rom_menu
+    },
+    {   .string   = "sd2iec EEPROMs",
+        .type     = MENU_ENTRY_SUBMENU,
+        .callback = submenu_callback,
+        .data     = (ui_callback_data_t)sd2iec_eeprom_menu
+    },
     SDL_MENU_ITEM_SEPARATOR,
 
     SDL_MENU_ITEM_TITLE("Computer ROMs"),
@@ -262,6 +282,16 @@ const ui_menu_entry_t c64dtv_rom_menu[] = {
         .type     = MENU_ENTRY_SUBMENU,
         .callback = submenu_callback,
         .data     = (ui_callback_data_t)iec_drive_rom_menu
+    },
+    {   .string   = "sd2iec ROMs",
+        .type     = MENU_ENTRY_SUBMENU,
+        .callback = submenu_callback,
+        .data     = (ui_callback_data_t)sd2iec_rom_menu
+    },
+    {   .string   = "sd2iec EEPROMs",
+        .type     = MENU_ENTRY_SUBMENU,
+        .callback = submenu_callback,
+        .data     = (ui_callback_data_t)sd2iec_eeprom_menu
     },
     SDL_MENU_ITEM_SEPARATOR,
 
@@ -290,6 +320,16 @@ const ui_menu_entry_t cbm2_rom_menu[] = {
         .callback = submenu_callback,
         .data     = (ui_callback_data_t)ieee_drive_rom_menu
     },
+    {   .string   = "sd2iec ROMs",
+        .type     = MENU_ENTRY_SUBMENU,
+        .callback = submenu_callback,
+        .data     = (ui_callback_data_t)sd2iec_rom_menu
+    },
+    {   .string   = "sd2iec EEPROMs",
+        .type     = MENU_ENTRY_SUBMENU,
+        .callback = submenu_callback,
+        .data     = (ui_callback_data_t)sd2iec_eeprom_menu
+    },
     SDL_MENU_ITEM_SEPARATOR,
 
     SDL_MENU_ITEM_TITLE("Computer ROMs"),
@@ -316,6 +356,16 @@ const ui_menu_entry_t scpu64_rom_menu[] = {
         .type     = MENU_ENTRY_SUBMENU,
         .callback = submenu_callback,
         .data     = (ui_callback_data_t)iec_ieee_drive_rom_menu
+    },
+    {   .string   = "sd2iec ROMs",
+        .type     = MENU_ENTRY_SUBMENU,
+        .callback = submenu_callback,
+        .data     = (ui_callback_data_t)sd2iec_rom_menu
+    },
+    {   .string   = "sd2iec EEPROMs",
+        .type     = MENU_ENTRY_SUBMENU,
+        .callback = submenu_callback,
+        .data     = (ui_callback_data_t)sd2iec_eeprom_menu
     },
     SDL_MENU_ITEM_SEPARATOR,
 
@@ -361,6 +411,16 @@ const ui_menu_entry_t pet_rom_menu[] = {
         .type     = MENU_ENTRY_SUBMENU,
         .callback = submenu_callback,
         .data     = (ui_callback_data_t)ieee_drive_rom_menu
+    },
+    {   .string   = "sd2iec ROMs",
+        .type     = MENU_ENTRY_SUBMENU,
+        .callback = submenu_callback,
+        .data     = (ui_callback_data_t)sd2iec_rom_menu
+    },
+    {   .string   = "sd2iec EEPROMs",
+        .type     = MENU_ENTRY_SUBMENU,
+        .callback = submenu_callback,
+        .data     = (ui_callback_data_t)sd2iec_eeprom_menu
     },
     SDL_MENU_ITEM_SEPARATOR,
 
@@ -469,6 +529,16 @@ const ui_menu_entry_t plus4_rom_menu[] = {
         .type     = MENU_ENTRY_SUBMENU,
         .callback = submenu_callback,
         .data     = (ui_callback_data_t)plus4_drive_rom_menu
+    },
+    {   .string   = "sd2iec ROMs",
+        .type     = MENU_ENTRY_SUBMENU,
+        .callback = submenu_callback,
+        .data     = (ui_callback_data_t)sd2iec_rom_menu
+    },
+    {   .string   = "sd2iec EEPROMs",
+        .type     = MENU_ENTRY_SUBMENU,
+        .callback = submenu_callback,
+        .data     = (ui_callback_data_t)sd2iec_eeprom_menu
     },
     SDL_MENU_ITEM_SEPARATOR,
 

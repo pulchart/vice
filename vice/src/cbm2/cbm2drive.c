@@ -32,6 +32,7 @@
 #include "iecieee.h"
 #include "ieee.h"
 #include "machine-drive.h"
+#include "sd2iec.h"
 #include "types.h"
 
 
@@ -39,17 +40,19 @@ int machine_drive_resources_init(void)
 {
     /* init drive type resource last, so the ROMs are loaded when it initializes */
     return ieee_drive_resources_init() |
+           sd2iec_resources_init() |
            drive_resources_type_init(DRIVE_TYPE_2031); /* FIXME: drive depends on machine (sub) type */
 }
 
 void machine_drive_resources_shutdown(void)
 {
     ieee_drive_resources_shutdown();
+    sd2iec_resources_shutdown();
 }
 
 int machine_drive_cmdline_options_init(void)
 {
-    return ieee_drive_cmdline_options_init();
+    return ieee_drive_cmdline_options_init() | sd2iec_cmdline_options_init();
 }
 
 void machine_drive_init(struct diskunit_context_s *drv)
@@ -174,6 +177,7 @@ static drive_type_info_t drive_type_info_list[] = {
     { DRIVE_NAME_8050, DRIVE_TYPE_8050 },
     { DRIVE_NAME_8250, DRIVE_TYPE_8250 },
     { DRIVE_NAME_9000, DRIVE_TYPE_9000 },
+    { DRIVE_NAME_SD2IEC, DRIVE_TYPE_SD2IEC },
     { NULL, -1 }
 };
 

@@ -984,6 +984,10 @@ void drive_cpu_trigger_reset(unsigned int dnr)
 {
 }
 
+void drive_powerup(void)
+{
+}
+
 void drive_shutdown(void)
 {
 }
@@ -1200,6 +1204,24 @@ kbdtype_info_t *machine_get_keyboard_info_list(void)
 }
 
 void drive_cpu_trigger_reset_button(unsigned int dnr, unsigned int button)
+{
+}
+
+void drive_set_buttons(unsigned int dnr, unsigned int buttons)
+{
+}
+
+char *drive_get_display(unsigned int dnr)
+{
+    return NULL;
+}
+
+char *drive_get_problems(unsigned int dnr)
+{
+    return NULL;
+}
+
+void drive_get_display_dots(unsigned int dnr, drive_display_t *display)
 {
 }
 

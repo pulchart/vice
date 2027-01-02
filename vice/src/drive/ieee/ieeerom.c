@@ -201,6 +201,8 @@ int ieeerom_check_loaded(unsigned int type)
                 return -1;
             }
             break;
+        case DRIVE_TYPE_SD2IEC:         /* the firmware can come later */
+            break;
         case DRIVE_TYPE_ANY:
             if ((!rom2031_loaded && !rom2040_loaded && !rom3040_loaded
                  && !rom4040_loaded && !rom1001_loaded && !rom9000_loaded )

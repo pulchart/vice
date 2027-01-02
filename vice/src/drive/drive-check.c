@@ -46,6 +46,7 @@ static unsigned int drive_check_ieee(unsigned int type)
         case DRIVE_TYPE_8050:
         case DRIVE_TYPE_8250:
         case DRIVE_TYPE_9000:
+        case DRIVE_TYPE_SD2IEC:         /* some boards */
             return 1;
     }
 
@@ -65,6 +66,7 @@ int drive_check_iec(int type)
         case DRIVE_TYPE_2000:
         case DRIVE_TYPE_4000:
         case DRIVE_TYPE_CMDHD:
+        case DRIVE_TYPE_SD2IEC:
             return 1;
     }
 

@@ -36,6 +36,7 @@
 #include "attach.h"
 #include "diskconstants.h"
 #include "diskimage.h"
+#include "drive-check.h"
 #include "drive-snapshot.h"
 #include "drive-sound.h"
 #include "drive.h"
@@ -53,6 +54,7 @@
 #include "machine-drive.h"
 #include "resources.h"
 #include "rotation.h"
+#include "sd2iec.h"
 #include "snapshot.h"
 #include "types.h"
 #include "vdrive-bam.h"
@@ -496,6 +498,18 @@ int drive_snapshot_read_module(snapshot_t *s)
                 /* drive_set_half_track() below rescales the offset */
                 head_offset[unr][dnr] = drive->GCR_head_offset;
             }
+            if (!drive_check_bus(unit->type, iec_available_busses())) {
+                log_error(LOG_DEFAULT, "Unit %d: this computer has no bus for the drive type %u of the snapshot.",
+                          unr + 8, unit->type);
+                unit->type = DRIVE_TYPE_NONE;
+                snapshot_module_close(m);
+                return -1;
+            }
+            if (unit->type == DRIVE_TYPE_SD2IEC) {
+                sd2iec_reset(unit->sd2iec);     /* a snapshot that ends here leaves a drive that starts */
+            } else if (unit->sd2iec != NULL) {
+                sd2iec_power_off(unit->sd2iec);
+            }
         }
         snapshot_module_close(m);
         m = NULL;
@@ -519,6 +533,7 @@ int drive_snapshot_read_module(snapshot_t *s)
                 case DRIVE_TYPE_2000:
                 case DRIVE_TYPE_4000:
                 case DRIVE_TYPE_CMDHD:
+                case DRIVE_TYPE_SD2IEC:
                 case DRIVE_TYPE_2031:
                 case DRIVE_TYPE_1001:
                 case DRIVE_TYPE_2040:
