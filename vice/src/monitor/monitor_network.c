@@ -60,6 +60,10 @@ static int monitor_enabled = 0;
    would then wait for input from a local console that does not exist. */
 static int connection_broken = 0;
 
+/* Lines that came together with an earlier one wait here */
+static char input[260] = { 0 };
+static int input_pos = 0;
+
 int monitor_network_transmit(const char * buffer, size_t buffer_length)
 {
     int error = 0;
@@ -95,6 +99,7 @@ static void monitor_network_quit(void)
     vice_network_socket_close(connected_socket);
     connected_socket = NULL;
     connection_broken = 0;
+    input_pos = 0;
 }
 
 ssize_t monitor_network_receive(char * buffer, size_t buffer_length)
@@ -144,7 +149,7 @@ void monitor_check_remote(void)
         return;
     }
 
-    if (monitor_network_data_available()) {
+    if (input_pos != 0 || monitor_network_data_available()) {
         monitor_startup_trap();
     }
 }
@@ -201,28 +206,25 @@ static char * monitor_network_extract_text_command_line(char * pbuffer, int buff
 
 int monitor_network_get_command_line(char **prompt)
 {
-    static char buffer[260] = { 0 };
-    static int bufferpos = 0;
-
     if (connection_broken) {
         /* leave the monitor, as when the client closes the connection */
         *prompt = NULL;
         return 0;
     }
 
-    if(!monitor_network_data_available()) {
+    if (input_pos == 0 && !monitor_network_data_available()) {
         return 1;
     }
 
     do {
         /* Do not read more from network until all commands in current buffer is fully processed */
-        if (bufferpos == 0) {
-            ssize_t n = monitor_network_receive(buffer + bufferpos,
-                                                sizeof buffer - 1 - (size_t)bufferpos);
+        if (input_pos == 0) {
+            ssize_t n = monitor_network_receive(input + input_pos,
+                                                sizeof input - 1 - (size_t)input_pos);
 
             if (n > 0) {
-                bufferpos += n;
-                buffer[bufferpos] = 0;
+                input_pos += n;
+                input[input_pos] = 0;
             } else if (n <= 0) {
                 monitor_network_quit();
                 *prompt = NULL;
@@ -230,12 +232,12 @@ int monitor_network_get_command_line(char **prompt)
             }
         }
 
-        *prompt = monitor_network_extract_text_command_line(buffer, sizeof buffer - 1, &bufferpos);
+        *prompt = monitor_network_extract_text_command_line(input, sizeof input - 1, &input_pos);
         if (*prompt) {
             break;
         } else {
             /* if no cmd was returned - reset buffer to start and fetch new cmd. */
-            bufferpos = 0;
+            input_pos = 0;
         }
 
         ui_dispatch_events();
