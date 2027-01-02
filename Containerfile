@@ -5,4 +5,5 @@ RUN dnf -y --setopt=install_weak_deps=False install \
       file which rsync diffutils findutils pkgconf-pkg-config \
       zlib-devel libpng-devel giflib-devel libcurl-devel alsa-lib-devel pulseaudio-libs-devel \
       gtk3-devel glew-devel libevdev-devel fontconfig-devel gettext-devel xdg-utils unzip \
+      SDL2-devel SDL2_image-devel dosfstools mtools cppcheck \
     && dnf clean all

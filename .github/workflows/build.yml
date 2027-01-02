@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ui: [headless, gtk3]
+        ui: [headless, gtk3, sdl2]
     steps:
       - uses: actions/checkout@v7
 
@@ -27,3 +27,7 @@ jobs:
       - name: Test
         if: matrix.ui == 'headless'
         run: make test
+
+      - name: Static analysis
+        if: matrix.ui == 'headless'
+        run: make check
