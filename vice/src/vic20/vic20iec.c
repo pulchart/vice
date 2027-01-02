@@ -100,6 +100,7 @@ static void iec_calculate_data_modifier(unsigned int dnr)
         case DRIVE_TYPE_2000:
         case DRIVE_TYPE_4000:
         case DRIVE_TYPE_CMDHD:
+        case DRIVE_TYPE_SD2IEC:
             drive_data_modifier[dnr] = (cpu_atn & drive_atna[dnr]);
             break;
         default:
@@ -179,6 +180,8 @@ void iec_pa_write(uint8_t data)
                     case DRIVE_TYPE_CMDHD:
                         viacore_signal(unit->cmdhd->via10, VIA_SIG_CA1, VIA_SIG_FALL);
                         break;
+                    case DRIVE_TYPE_SD2IEC:             /* it sees the line itself */
+                        break;
                     default:
                         viacore_signal(unit->via1d1541, VIA_SIG_CA1, VIA_SIG_RISE);
                 }
@@ -201,6 +204,8 @@ void iec_pa_write(uint8_t data)
                         break;
                     case DRIVE_TYPE_CMDHD:
                         viacore_signal(unit->cmdhd->via10, VIA_SIG_CA1, VIA_SIG_RISE);
+                        break;
+                    case DRIVE_TYPE_SD2IEC:             /* it sees the line itself */
                         break;
                     default:
                         viacore_signal(unit->via1d1541, VIA_SIG_CA1, 0);

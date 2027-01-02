@@ -68,6 +68,7 @@
 #include "maincpu.h"
 #include "resources.h"
 #include "rotation.h"
+#include "sd2iec.h"
 #include "sound.h"
 #include "types.h"
 #include "uiapi.h"
@@ -380,6 +381,7 @@ void drive_set_active_led_color(unsigned int type, unsigned int dnr)
         case DRIVE_TYPE_2000:   /* red power, green activity, red error, horizontal, line */
         case DRIVE_TYPE_4000:   /* red power, green activity, red error, horizontal, line */
         case DRIVE_TYPE_CMDHD:   /* red power, green activity, red error, horizontal, line */
+        case DRIVE_TYPE_SD2IEC:  /* green busy, red dirty */
             drive_led_color[dnr] = DRIVE_LED1_GREEN | DRIVE_LED2_RED;
             break;
         case DRIVE_TYPE_2040:   /* red drive0, red error, red drive1, triangle, round */
@@ -435,6 +437,13 @@ int drive_set_disk_drive_type(unsigned int type, struct diskunit_context_s *drv)
     drivesync_clock_frequency(drv, type);
 
     rotation_init(0, dnr);
+    if (drv->sd2iec != NULL && type != drv->type) {     /* its own CPU, drivecpu_init() does not reset it */
+        if (type == DRIVE_TYPE_SD2IEC) {
+            sd2iec_reset(drv->sd2iec);
+        } else {
+            sd2iec_power_off(drv->sd2iec);
+        }
+    }
     drv->type = type;
     if (type == DRIVE_TYPE_2000 || type == DRIVE_TYPE_4000 ||
         type == DRIVE_TYPE_CMDHD) {
@@ -495,6 +504,9 @@ void drive_enable_update_ui(diskunit_context_t *drv)
 /* Forward the clock of "skip cycles" idle mode drives to clk_value */
 static void drive_skip_cycles_to(diskunit_context_t *drv, CLOCK clk_value)
 {
+    if (drv->type == DRIVE_TYPE_SD2IEC) {
+        return;                         /* it is never idle */
+    }
     if (drv->type == DRIVE_TYPE_2000 ||
         drv->type == DRIVE_TYPE_4000 ||
         drv->type == DRIVE_TYPE_CMDHD) {
@@ -559,6 +571,13 @@ void drive_disable(diskunit_context_t *drv)
     /* This must come first, because this might be called before the true
        drive initialization.  */
     drv->enable = 0;
+    if (drv->sd2iec != NULL) {
+        if (drv->type == DRIVE_TYPE_NONE) {
+            sd2iec_power_off(drv->sd2iec);
+        } else {
+            sd2iec_release_ieee(drv->sd2iec);
+        }
+    }
 
     DBG(("drive_disable unit: %u", 8 + drv->mynumber));
     resources_get_int_sprintf("Drive%uTrueEmulation", &drive_true_emulation, 8 + drv->mynumber);
@@ -611,6 +630,9 @@ void drive_cpu_trigger_reset(unsigned int dnr)
     } else {
         drivecpu_reset(diskunit_context[dnr]);
     }
+    if (unit->type == DRIVE_TYPE_SD2IEC) {
+        machine_drive_reset(unit);      /* the 6502 that does it does not run */
+    }
 
     for (d = 0; d < NUM_DRIVES; d++) {
         drive_t *drive = unit->drives[d];
@@ -629,7 +651,26 @@ void drive_reset(void)
 {
     unsigned int dnr;
     for (dnr = 0; dnr < NUM_DISK_UNITS; dnr++) {
-        drive_cpu_trigger_reset(dnr);
+        if (diskunit_context[dnr]->type == DRIVE_TYPE_SD2IEC) {
+            /* the reset line of the bus does not reset it */
+            diskunit_context[dnr]->cpu->last_clk = maincpu_clk;
+        } else {
+            drive_cpu_trigger_reset(dnr);
+        }
+    }
+}
+
+/** \brief  Switch the power of the drives that a reset of the computer does not touch
+ *
+ * Called by machine_powerup().
+ */
+void drive_powerup(void)
+{
+    unsigned int dnr;
+    for (dnr = 0; dnr < NUM_DISK_UNITS; dnr++) {
+        if (drive_rom_loaded && diskunit_context[dnr]->type == DRIVE_TYPE_SD2IEC) {
+            drive_cpu_trigger_reset(dnr);
+        }
     }
 }
 
@@ -709,6 +750,15 @@ unsigned int drive_jam(int mynumber, const char *format, ...)
             break;
     }
     return JAM_NONE;
+}
+
+/** \brief  Forget the jam of a drive that has started again
+ *
+ * \param[in] mynumber  drive index (0-3)
+ */
+void drive_clear_jam(int mynumber)
+{
+    is_jammed[mynumber] = false;
 }
 
 bool drive_is_jammed(int mynumber)
@@ -1018,6 +1068,7 @@ int drive_num_leds(unsigned int dnr)
     case DRIVE_TYPE_2000:
     case DRIVE_TYPE_4000:
     case DRIVE_TYPE_CMDHD:
+    case DRIVE_TYPE_SD2IEC:
         return 2;
     default:
         return 1;
@@ -1031,6 +1082,8 @@ void drive_cpu_execute_one(diskunit_context_t *drv, CLOCK clk_value)
         drv->type == DRIVE_TYPE_4000 ||
         drv->type == DRIVE_TYPE_CMDHD) {
         drivecpu65c02_execute(drv, clk_value);
+    } else if (drv->type == DRIVE_TYPE_SD2IEC) {
+        sd2iec_execute(drv, clk_value);
     } else {
         drivecpu_execute(drv, clk_value);
     }
@@ -1197,7 +1250,8 @@ void drive_vsync_hook(void)
                     drive_cpu_execute_one(diskunit_context[dnr], maincpu_clk);
                 }
 #endif
-                if (unit->idling_method == DRIVE_IDLE_FRAME_IDLE) {
+                if (unit->idling_method == DRIVE_IDLE_FRAME_IDLE
+                    || (unit->type == DRIVE_TYPE_SD2IEC && unit->idling_method != DRIVE_IDLE_NO_IDLE)) {
                     drive_cpu_execute_one(diskunit_context[dnr], maincpu_clk);
                     /* Also rotate the disk. this prevents huge peaks in cpu
                        usage when the drive must catch up with a longer period
@@ -1255,6 +1309,8 @@ int drive_has_buttons(unsigned int dnr)
     } else if (unit->type == DRIVE_TYPE_CMDHD) {
          /* write protect, swap 8, swap 9 */
         return DRIVE_BUTTON_WRITE_PROTECT | DRIVE_BUTTON_SWAP_8 | DRIVE_BUTTON_SWAP_9;
+    } else if (unit->type == DRIVE_TYPE_SD2IEC) {
+        return DRIVE_BUTTON_NEXT | DRIVE_BUTTON_PREV | (sd2iec_has_select(unit->sd2iec) ? DRIVE_BUTTON_SELECT : 0);
     }
     return 0;
 }
@@ -1264,4 +1320,61 @@ void drive_cpu_trigger_reset_button(unsigned int dnr, unsigned int button)
     diskunit_context_t *unit = diskunit_context[dnr];
     unit->button = button;
     drive_cpu_trigger_reset(dnr);
+}
+
+/** \brief  Hold buttons of an sd2iec until the next call
+ *
+ * \param[in] dnr      drive index (0-3)
+ * \param[in] buttons  DRIVE_BUTTON_NEXT, _PREV and _SELECT
+ */
+void drive_set_buttons(unsigned int dnr, unsigned int buttons)
+{
+    diskunit_context_t *unit = diskunit_context[dnr];
+
+    if (unit->type == DRIVE_TYPE_SD2IEC) {
+        sd2iec_set_buttons(unit->sd2iec, buttons);
+    }
+}
+
+/** \brief  Get the text of the display of a drive
+ *
+ * \param[in] dnr  drive index (0-3)
+ *
+ * \return  lines with a line feed between them, free with lib_free(),
+ *          or NULL if the drive has no display
+ */
+char *drive_get_display(unsigned int dnr)
+{
+    diskunit_context_t *unit = diskunit_context[dnr];
+
+    return unit->enable && unit->type == DRIVE_TYPE_SD2IEC ? sd2iec_get_display(unit->sd2iec) : NULL;
+}
+
+/** \brief  Get the problems with the files of a drive, only an sd2iec reports them
+ *
+ * \param[in] dnr  drive index (0-3)
+ *
+ * \return  lines with a line feed between them, free with lib_free(),
+ *          or NULL without a problem
+ */
+char *drive_get_problems(unsigned int dnr)
+{
+    diskunit_context_t *unit = diskunit_context[dnr];
+
+    return unit->enable && unit->type == DRIVE_TYPE_SD2IEC ? sd2iec_get_problems(unit->sd2iec) : NULL;
+}
+
+/** \brief  Get the dots, the brightness and the contrast of the display of a drive
+ *
+ * \param[in]  dnr      drive index (0-3)
+ * \param[out] display  the type is DRIVE_DISPLAY_NONE without a display
+ */
+void drive_get_display_dots(unsigned int dnr, drive_display_t *display)
+{
+    diskunit_context_t *unit = diskunit_context[dnr];
+
+    memset(display, 0, sizeof(*display));
+    if (unit->enable && unit->type == DRIVE_TYPE_SD2IEC) {
+        sd2iec_get_display_dots(unit->sd2iec, display);
+    }
 }

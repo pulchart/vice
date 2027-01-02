@@ -36,6 +36,7 @@
 #include "charset.h"
 #include "diskcontents-block.h"
 #include "diskimage.h"
+#include "drive.h"
 #include "imagecontents.h"
 #include "lib.h"
 #include "machine-bus.h"
@@ -139,6 +140,48 @@ void mon_drive_execute_disk_cmd(char *cmd)
     vdrive_command_execute(vdrive, (uint8_t *)cmd, len);
     if (vdrive->buffers[15].buffer) {
         mon_out("%s\n", vdrive->buffers[15].buffer);
+    }
+}
+
+/** \brief  Show the display and the problems of an sd2iec or press one of its buttons
+ *
+ * \param[in] args  unit number and optionally next, prev, home or select
+ */
+void mon_drive_sd2iec(const char *args)
+{
+    unsigned int unit;
+    unsigned int buttons;
+    char button[8] = "";
+    char *text;
+    drive_display_t display;
+
+    if (sscanf(args, "%u %7s", &unit, button) < 1 || unit < DRIVE_UNIT_MIN || unit > DRIVE_UNIT_MAX
+        || !(drive_has_buttons(unit - DRIVE_UNIT_MIN) & DRIVE_BUTTON_NEXT)) {
+        mon_out("Not an sd2iec.\n");
+    } else if (button[0] == 0) {
+        text = drive_get_display(unit - DRIVE_UNIT_MIN);
+        mon_out("%s\n", text != NULL ? text : "No display.");
+        lib_free(text);
+        drive_get_display_dots(unit - DRIVE_UNIT_MIN, &display);
+        if (display.type != DRIVE_DISPLAY_NONE && (display.brightness != 255 || display.contrast != display.contrast_normal)) {
+            mon_out("Brightness %d of 255, contrast %d of %d\n", display.brightness, display.contrast, display.contrast_max);
+        }
+        text = drive_get_problems(unit - DRIVE_UNIT_MIN);
+        if (text != NULL) {
+            mon_out("%s\n", text);
+        }
+        lib_free(text);
+    } else {
+        buttons = strcmp(button, "next") == 0 ? DRIVE_BUTTON_NEXT
+                  : strcmp(button, "prev") == 0 ? DRIVE_BUTTON_PREV
+                  : strcmp(button, "home") == 0 ? DRIVE_BUTTON_NEXT | DRIVE_BUTTON_PREV
+                  : strcmp(button, "select") == 0 ? DRIVE_BUTTON_SELECT : 0;
+        if (!(buttons & drive_has_buttons(unit - DRIVE_UNIT_MIN))) {
+            mon_out("Unknown button.\n");
+            return;
+        }
+        drive_set_buttons(unit - DRIVE_UNIT_MIN, buttons);
+        drive_set_buttons(unit - DRIVE_UNIT_MIN, 0);
     }
 }
 

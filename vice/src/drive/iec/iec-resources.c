@@ -43,6 +43,7 @@
 #include "traps.h"
 #include "util.h"
 #include "cmdhd.h"
+#include "sd2iec.h"
 
 /* #define DEBUG_IECRESOURCES */
 
@@ -478,7 +479,7 @@ int iec_resources_init(void)
         return -1;
     }
 
-    return 0;
+    return sd2iec_resources_init();
 }
 
 void iec_resources_shutdown(void)
@@ -492,4 +493,5 @@ void iec_resources_shutdown(void)
     lib_free(dos_rom_name_2000);
     lib_free(dos_rom_name_4000);
     lib_free(dos_rom_name_CMDHD);
+    sd2iec_resources_shutdown();
 }

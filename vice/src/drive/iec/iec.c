@@ -48,6 +48,7 @@
 #include "via4000.h"
 #include "pc8477.h"
 #include "cmdhd.h"
+#include "log.h"
 
 
 /* Pointer to the IEC bus structure.  */

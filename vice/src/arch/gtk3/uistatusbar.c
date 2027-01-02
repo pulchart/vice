@@ -100,6 +100,7 @@
 #include "uidiskattach.h"
 #include "uifliplist.h"
 #include "uimenu.h"
+#include "uisd2iec.h"
 #include "uisettings.h"
 #include "userport/userport_joystick.h"
 #include "vice_gtk3.h"
@@ -732,6 +733,16 @@ static void on_drive_reset_config_clicked(GtkWidget *widget, gpointer data)
        GPOINTER_TO_INT(data) & 15 );
 }
 
+/** \brief  Handler for the 'activate' event of the 'Show sd2iec' item
+ *
+ * \param[in]   widget  menu item triggering the event (unused)
+ * \param[in]   data    unit number (8-11)
+ */
+static void on_sd2iec_show_activate(GtkWidget *widget, gpointer data)
+{
+    ui_sd2iec_window_show(GPOINTER_TO_INT(data));
+}
+
 /** \brief Draw the LED associated with some drive's LED state.
  *
  *  \param widget  The drive LED GtkDrawingArea being drawn to.
@@ -1042,6 +1053,16 @@ static gboolean ui_do_drive_popup(GtkWidget *widget, GdkEvent *event, gpointer d
     gtk_container_add(GTK_CONTAINER(drive_menu), drive_menu_item);
 
     buttons = drive_has_buttons(i);
+
+    /* Add the display and the buttons of an sd2iec */
+    if (buttons & DRIVE_BUTTON_NEXT) {
+        g_snprintf(buffer, sizeof(buffer), "Show display and buttons of drive #%d", i + DRIVE_UNIT_MIN);
+        drive_menu_item = gtk_menu_item_new_with_label(buffer);
+        g_signal_connect(drive_menu_item, "activate",
+                         G_CALLBACK(on_sd2iec_show_activate),
+                         GINT_TO_POINTER(i + DRIVE_UNIT_MIN));
+        gtk_container_add(GTK_CONTAINER(drive_menu), drive_menu_item);
+    }
 
     /* Add reset to configuration mode for CMD HDs */
     if ((buttons & DRIVE_BUTTON_WRITE_PROTECT) == DRIVE_BUTTON_WRITE_PROTECT) {

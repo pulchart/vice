@@ -194,6 +194,7 @@ static int drive_resources_type(int val, void *param)
         case DRIVE_TYPE_2000:
         case DRIVE_TYPE_4000:
         case DRIVE_TYPE_CMDHD:
+        case DRIVE_TYPE_SD2IEC:
         case DRIVE_TYPE_2031:
         case DRIVE_TYPE_1001:
         case DRIVE_TYPE_2040:
@@ -239,7 +240,7 @@ static int drive_resources_type(int val, void *param)
                 drive_enable(diskunit_context[dnr]);
                 /* 1551 drive does not use the IEC bus */
                 machine_bus_status_drivetype_set(dnr + 8, drive_check_bus(type,
-                                                                          IEC_BUS_IEC));
+                                                                          busses & IEC_BUS_IEC));
             }
             drive_enable_update_ui(diskunit_context[dnr]);
             driverom_initialize_traps(diskunit_context[dnr]);

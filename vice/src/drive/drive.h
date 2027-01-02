@@ -168,7 +168,10 @@
 #define DRIVE_TYPE_CMDHD    4844    /* ASCII for HD */
 #define DRIVE_NAME_CMDHD    "CMD HD"
 
-#define DRIVE_TYPE_NUM    19
+#define DRIVE_TYPE_SD2IEC   5344    /* ASCII for SD */
+#define DRIVE_NAME_SD2IEC   "sd2iec"
+
+#define DRIVE_TYPE_NUM    20
 
 /* max. half tracks */
 #define DRIVE_HALFTRACKS_1541   84
@@ -200,6 +203,15 @@
 
 /** \brief  Drive has single SWAP button */
 #define DRIVE_BUTTON_SWAP_SINGLE    0x08
+
+/** \brief  sd2iec: button Next */
+#define DRIVE_BUTTON_NEXT           0x10
+
+/** \brief  sd2iec: button Prev */
+#define DRIVE_BUTTON_PREV           0x20
+
+/** \brief  sd2iec: button Select, only some boards have it */
+#define DRIVE_BUTTON_SELECT         0x40
 
 
 /* Number of cycles before an attached disk becomes visible to the R/W head.
@@ -409,6 +421,7 @@ struct monitor_interface_s *drive_cpu_monitor_interface_get(unsigned int dnr);
 void drive_cpu_early_init_all(void);
 void drive_cpu_trigger_reset(unsigned int dnr);
 void drive_reset(void);
+void drive_powerup(void);
 void drive_cpu_resync_main_clk(void);
 void drive_shutdown(void);
 void drive_cpu_execute_one(struct diskunit_context_s *drv, CLOCK clk_value);
@@ -463,8 +476,31 @@ int drive_resources_type_init(unsigned int default_type);
 
 int drive_has_buttons(unsigned int dnr);
 void drive_cpu_trigger_reset_button(unsigned int dnr, unsigned int button);
+void drive_set_buttons(unsigned int dnr, unsigned int buttons);
+char *drive_get_display(unsigned int dnr);
+char *drive_get_problems(unsigned int dnr);
+
+#define DRIVE_DISPLAY_COLUMNS   20      /* of the largest display of an sd2iec */
+#define DRIVE_DISPLAY_LINES     4
+
+enum { DRIVE_DISPLAY_NONE, DRIVE_DISPLAY_LCD, DRIVE_DISPLAY_OLED };
+
+/** \brief  The display of an sd2iec */
+typedef struct drive_display_s {
+    int type;                           /* DRIVE_DISPLAY_NONE, _LCD or _OLED */
+    int lines;
+    int columns;
+    int brightness;                     /* of the light, 0 to 255 */
+    int contrast;                       /* this and the next two are 0 if it cannot be set */
+    int contrast_normal;
+    int contrast_max;
+    uint8_t dots[DRIVE_DISPLAY_LINES][DRIVE_DISPLAY_COLUMNS][8]; /* rows, the left dot is bit 4 */
+} drive_display_t;
+
+void drive_get_display_dots(unsigned int dnr, drive_display_t *display);
 
 unsigned int drive_jam(int mynumber, const char *format, ...) VICE_ATTR_PRINTF2;
+void drive_clear_jam(int mynumber);
 bool drive_is_jammed(int mynumber);
 char *drive_jam_reason(int mynumber);
 

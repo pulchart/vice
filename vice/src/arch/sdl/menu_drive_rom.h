@@ -36,5 +36,7 @@ extern const ui_menu_entry_t plus4_drive_rom_menu[];
 extern const ui_menu_entry_t iec_drive_rom_menu[];
 extern const ui_menu_entry_t ieee_drive_rom_menu[];
 extern const ui_menu_entry_t iec_ieee_drive_rom_menu[];
+extern const ui_menu_entry_t sd2iec_rom_menu[];
+extern const ui_menu_entry_t sd2iec_eeprom_menu[];
 
 #endif

@@ -46,6 +46,17 @@ static const char * const machine_romset_resources_list[] = {
     "DosName4040",
     "DosName1001",
     "DosName9000",
+    "DosNameSD2IECLarsP",
+    "DosNameSD2IECLarsPLCD",
+    "DosNameSD2IECLarsPOLED",
+    "DosNameSD2IECEvo2",
+    "DosNameSD2IECEvo2LCD",
+    "DosNameSD2IECEvo2OLED",
+    "DosNameSD2IECPlus",
+    "DosNameSD2IECSW1",
+    "DosNameSD2IECSW2",
+    "DosNameSD2IECPetSDPlus",
+    "DosNameSD2IECCbmSDMini",
     NULL
 };
 

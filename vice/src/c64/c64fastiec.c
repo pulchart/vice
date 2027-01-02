@@ -36,6 +36,7 @@
 #include "maincpu.h"
 #include "types.h"
 #include "drive/iec/cmdhd.h"
+#include "drive/iec/sd2iec.h"
 
 
 /* Fast IEC for C64 with burst mod */
@@ -91,6 +92,9 @@ void c64fastiec_fast_cpu_write(uint8_t data)
                     break;
                 case DRIVE_TYPE_CMDHD:
                     viacore_set_sr(unit->cmdhd->via10, data);
+                    break;
+                case DRIVE_TYPE_SD2IEC:
+                    sd2iec_fast_byte(unit->sd2iec, data);
                     break;
             }
         }

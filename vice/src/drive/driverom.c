@@ -363,6 +363,10 @@ int driverom_snapshot_write(snapshot_t *s, const drive_t *drive)
     const uint8_t *base;
     int len;
 
+    if (unit->type == DRIVE_TYPE_SD2IEC) {
+        return 0;                       /* the firmware is in its own module */
+    }
+
     sprintf(snap_module_name, "DRIVEROM%u", drive->diskunit->mynumber);
 
     m = snapshot_module_create(s, snap_module_name, ROM_SNAP_MAJOR, ROM_SNAP_MINOR);

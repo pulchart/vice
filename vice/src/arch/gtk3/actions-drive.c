@@ -121,6 +121,19 @@ static void reset_drive_action(ui_action_map_t *self)
     drive_cpu_trigger_reset(unit);
 }
 
+/** \brief  Press buttons of an sd2iec action
+ *
+ * \param[in]   self    action map
+ */
+static void sd2iec_button_action(ui_action_map_t *self)
+{
+    int data = vice_ptr_to_int(self->data);
+    unsigned int dnr = (unsigned int)(data >> 8) - DRIVE_UNIT_MIN;
+
+    drive_set_buttons(dnr, (unsigned int)data & 0xff);
+    drive_set_buttons(dnr, 0);
+}
+
 /** \brief  Add current image to fliplist action
  *
  * \param[in]   self    action map
@@ -379,6 +392,72 @@ static const ui_action_map_t drive_actions[] = {
     {   .action  = ACTION_RESET_DRIVE_11,
         .handler = reset_drive_action,
         .data    = vice_int_to_ptr(11),
+    },
+
+    /* Buttons of an sd2iec */
+    {   .action  = ACTION_SD2IEC_HOME_8,
+        .handler = sd2iec_button_action,
+        .data    = vice_int_to_ptr((8 << 8) | DRIVE_BUTTON_NEXT | DRIVE_BUTTON_PREV)
+    },
+    {   .action  = ACTION_SD2IEC_NEXT_8,
+        .handler = sd2iec_button_action,
+        .data    = vice_int_to_ptr((8 << 8) | DRIVE_BUTTON_NEXT)
+    },
+    {   .action  = ACTION_SD2IEC_PREV_8,
+        .handler = sd2iec_button_action,
+        .data    = vice_int_to_ptr((8 << 8) | DRIVE_BUTTON_PREV)
+    },
+    {   .action  = ACTION_SD2IEC_SELECT_8,
+        .handler = sd2iec_button_action,
+        .data    = vice_int_to_ptr((8 << 8) | DRIVE_BUTTON_SELECT)
+    },
+    {   .action  = ACTION_SD2IEC_HOME_9,
+        .handler = sd2iec_button_action,
+        .data    = vice_int_to_ptr((9 << 8) | DRIVE_BUTTON_NEXT | DRIVE_BUTTON_PREV)
+    },
+    {   .action  = ACTION_SD2IEC_NEXT_9,
+        .handler = sd2iec_button_action,
+        .data    = vice_int_to_ptr((9 << 8) | DRIVE_BUTTON_NEXT)
+    },
+    {   .action  = ACTION_SD2IEC_PREV_9,
+        .handler = sd2iec_button_action,
+        .data    = vice_int_to_ptr((9 << 8) | DRIVE_BUTTON_PREV)
+    },
+    {   .action  = ACTION_SD2IEC_SELECT_9,
+        .handler = sd2iec_button_action,
+        .data    = vice_int_to_ptr((9 << 8) | DRIVE_BUTTON_SELECT)
+    },
+    {   .action  = ACTION_SD2IEC_HOME_10,
+        .handler = sd2iec_button_action,
+        .data    = vice_int_to_ptr((10 << 8) | DRIVE_BUTTON_NEXT | DRIVE_BUTTON_PREV)
+    },
+    {   .action  = ACTION_SD2IEC_NEXT_10,
+        .handler = sd2iec_button_action,
+        .data    = vice_int_to_ptr((10 << 8) | DRIVE_BUTTON_NEXT)
+    },
+    {   .action  = ACTION_SD2IEC_PREV_10,
+        .handler = sd2iec_button_action,
+        .data    = vice_int_to_ptr((10 << 8) | DRIVE_BUTTON_PREV)
+    },
+    {   .action  = ACTION_SD2IEC_SELECT_10,
+        .handler = sd2iec_button_action,
+        .data    = vice_int_to_ptr((10 << 8) | DRIVE_BUTTON_SELECT)
+    },
+    {   .action  = ACTION_SD2IEC_HOME_11,
+        .handler = sd2iec_button_action,
+        .data    = vice_int_to_ptr((11 << 8) | DRIVE_BUTTON_NEXT | DRIVE_BUTTON_PREV)
+    },
+    {   .action  = ACTION_SD2IEC_NEXT_11,
+        .handler = sd2iec_button_action,
+        .data    = vice_int_to_ptr((11 << 8) | DRIVE_BUTTON_NEXT)
+    },
+    {   .action  = ACTION_SD2IEC_PREV_11,
+        .handler = sd2iec_button_action,
+        .data    = vice_int_to_ptr((11 << 8) | DRIVE_BUTTON_PREV)
+    },
+    {   .action  = ACTION_SD2IEC_SELECT_11,
+        .handler = sd2iec_button_action,
+        .data    = vice_int_to_ptr((11 << 8) | DRIVE_BUTTON_SELECT)
     },
 
     /* Fliplist actions

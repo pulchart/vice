@@ -111,6 +111,9 @@ void drivesync_clock_frequency(diskunit_context_t *unit, unsigned int type)
         case DRIVE_TYPE_9000:
             unit->clock_frequency = 1;
             break;
+        case DRIVE_TYPE_SD2IEC:
+            unit->clock_frequency = 8;      /* the board can change it */
+            break;
         default:
             unit->clock_frequency = 1;
     }

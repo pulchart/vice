@@ -32,6 +32,7 @@
 #include "charset.h"
 #include "drive.h"
 #include "drive-check.h"
+#include "drivetypes.h"
 #include "diskimage.h"
 #include "fliplist.h"
 #include "iecdrive.h"
@@ -149,6 +150,7 @@ static char *get_drive_type_string(int drive)
         case DRIVE_TYPE_2000:    return MENU_SUBMENU_STRING " 2000";
         case DRIVE_TYPE_4000:    return MENU_SUBMENU_STRING " 4000";
         case DRIVE_TYPE_CMDHD:   return MENU_SUBMENU_STRING " CMDHD";
+        case DRIVE_TYPE_SD2IEC:  return MENU_SUBMENU_STRING " sd2iec";
         case DRIVE_TYPE_2031:    return MENU_SUBMENU_STRING " 2031";
         case DRIVE_TYPE_2040:    return MENU_SUBMENU_STRING " 2040";
         case DRIVE_TYPE_3040:    return MENU_SUBMENU_STRING " 3040";
@@ -666,7 +668,7 @@ static UI_MENU_CALLBACK(set_drive_type_callback)
     } else {
         support = (is_fs(parameter) || drive_check_type(parameter, drive - 8));
         if (support && !had_driveport) {
-            if (drive_check_bus(parameter, IEC_BUS_IEC)) {
+            if (drive_check_bus(parameter, IEC_BUS_IEC) && !drive_check_bus(parameter, IEC_BUS_IEEE)) {
                 support = 0;
             }
         }
@@ -894,6 +896,7 @@ static const ui_menu_entry_t create_disk_image_menu[] = {
         DRIVE_TYPE_ITEM("2000", DRIVE_TYPE_2000 + (x << 16))                    \
         DRIVE_TYPE_ITEM("4000", DRIVE_TYPE_4000 + (x << 16))                    \
         DRIVE_TYPE_ITEM("CMDHD", DRIVE_TYPE_CMDHD + (x << 16))                  \
+        DRIVE_TYPE_ITEM("sd2iec", DRIVE_TYPE_SD2IEC + (x << 16))                \
         DRIVE_TYPE_ITEM("2031", DRIVE_TYPE_2031 + (x << 16))                    \
         DRIVE_TYPE_ITEM("2040", DRIVE_TYPE_2040 + (x << 16))                    \
         DRIVE_TYPE_ITEM("3040", DRIVE_TYPE_3040 + (x << 16))                    \
@@ -1104,6 +1107,142 @@ UI_MENU_DEFINE_STRING(Drive9FixedSize)
 UI_MENU_DEFINE_STRING(Drive10FixedSize)
 UI_MENU_DEFINE_STRING(Drive11FixedSize)
 
+#define DRIVE_SD2IEC_BOARD(x, text, board)                                      \
+        {   .string   = text,                                                   \
+            .type     = MENU_ENTRY_RESOURCE_RADIO,                              \
+            .callback = radio_Drive##x##SD2IECBoard_callback,                   \
+            .data     = (ui_callback_data_t)board },
+
+#define DRIVE_SD2IEC_BUTTON(text, id)                                           \
+        {   .action    = id,                                                    \
+            .string    = text,                                                  \
+            .type      = MENU_ENTRY_OTHER,                                      \
+            .activated = MENU_EXIT_UI_STRING },
+
+#define DRIVE_SD2IEC_MENU(x)                                                    \
+    UI_MENU_DEFINE_FILE_STRING(Drive##x##SD2IECCard)                            \
+    UI_MENU_DEFINE_RADIO(Drive##x##SD2IECBoard)                                 \
+    UI_MENU_DEFINE_RADIO(Drive##x##SD2IECLCD)                                   \
+    UI_MENU_DEFINE_RADIO(Drive##x##SD2IECClock)                                 \
+    static const ui_menu_entry_t drive_##x##_sd2iec_clock_menu[] = {            \
+        {   .string   = "DS1307",                                                \
+            .type     = MENU_ENTRY_RESOURCE_RADIO,                              \
+            .callback = radio_Drive##x##SD2IECClock_callback,                   \
+            .data     = (ui_callback_data_t)0 },                                \
+        {   .string   = "DS3231",                                                \
+            .type     = MENU_ENTRY_RESOURCE_RADIO,                              \
+            .callback = radio_Drive##x##SD2IECClock_callback,                   \
+            .data     = (ui_callback_data_t)1 },                                \
+        {   .string   = "PCF8583",                                               \
+            .type     = MENU_ENTRY_RESOURCE_RADIO,                              \
+            .callback = radio_Drive##x##SD2IECClock_callback,                   \
+            .data     = (ui_callback_data_t)2 },                                \
+        {   .string   = "None",                                                  \
+            .type     = MENU_ENTRY_RESOURCE_RADIO,                              \
+            .callback = radio_Drive##x##SD2IECClock_callback,                   \
+            .data     = (ui_callback_data_t)3 },                                \
+        SDL_MENU_LIST_END                                                       \
+    };                                                                          \
+    static const ui_menu_entry_t drive_##x##_sd2iec_lcd_menu[] = {              \
+        {   .string   = "HD44780",                                              \
+            .type     = MENU_ENTRY_RESOURCE_RADIO,                              \
+            .callback = radio_Drive##x##SD2IECLCD_callback,                     \
+            .data     = (ui_callback_data_t)0 },                                \
+        {   .string   = "ST7036",                                               \
+            .type     = MENU_ENTRY_RESOURCE_RADIO,                              \
+            .callback = radio_Drive##x##SD2IECLCD_callback,                     \
+            .data     = (ui_callback_data_t)1 },                                \
+        SDL_MENU_LIST_END                                                       \
+    };                                                                          \
+    static const ui_menu_entry_t drive_##x##_sd2iec_board_menu[] = {            \
+        DRIVE_SD2IEC_BOARD(x, "LarsP", 0)                                       \
+        DRIVE_SD2IEC_BOARD(x, "LarsP LCD", 1)                                   \
+        DRIVE_SD2IEC_BOARD(x, "LarsP OLED", 2)                                  \
+        DRIVE_SD2IEC_BOARD(x, "evo2", 3)                                        \
+        DRIVE_SD2IEC_BOARD(x, "evo2 LCD", 4)                                    \
+        DRIVE_SD2IEC_BOARD(x, "evo2 OLED", 5)                                   \
+        DRIVE_SD2IEC_BOARD(x, "sd2iec-plus", 6)                                 \
+        DRIVE_SD2IEC_BOARD(x, "sw1", 7)                                         \
+        DRIVE_SD2IEC_BOARD(x, "sw2", 8)                                         \
+        DRIVE_SD2IEC_BOARD(x, "petSD+", 9)                                      \
+        DRIVE_SD2IEC_BOARD(x, "cbmSD-mini", 10)                                 \
+        SDL_MENU_LIST_END                                                       \
+    };                                                                          \
+    static const ui_menu_entry_t drive_##x##_sd2iec_menu[] = {                  \
+        {   .string   = "SD card image",                                        \
+            .type     = MENU_ENTRY_DIALOG,                                      \
+            .callback = file_string_Drive##x##SD2IECCard_callback,              \
+            .data     = (ui_callback_data_t)"Select SD card image" },           \
+        {   .string   = "Board",                                                \
+            .type     = MENU_ENTRY_SUBMENU,                                     \
+            .callback = submenu_radio_callback,                                 \
+            .data     = (ui_callback_data_t)drive_##x##_sd2iec_board_menu },    \
+        {   .string   = "LCD controller (LarsP LCD, evo2 LCD)",                 \
+            .type     = MENU_ENTRY_SUBMENU,                                     \
+            .callback = submenu_radio_callback,                                 \
+            .data     = (ui_callback_data_t)drive_##x##_sd2iec_lcd_menu },      \
+        {   .string   = "Clock",                                                \
+            .type     = MENU_ENTRY_SUBMENU,                                     \
+            .callback = submenu_radio_callback,                                 \
+            .data     = (ui_callback_data_t)drive_##x##_sd2iec_clock_menu },    \
+        SDL_MENU_ITEM_SEPARATOR,                                                \
+        DRIVE_SD2IEC_BUTTON("Press button Prev", ACTION_SD2IEC_PREV_##x)        \
+        DRIVE_SD2IEC_BUTTON("Press button Next", ACTION_SD2IEC_NEXT_##x)        \
+        DRIVE_SD2IEC_BUTTON("Press both buttons", ACTION_SD2IEC_HOME_##x)       \
+        DRIVE_SD2IEC_BUTTON("Press button Select", ACTION_SD2IEC_SELECT_##x)    \
+        DRIVE_SD2IEC_BUTTON("Press button Reset", ACTION_RESET_DRIVE_##x)       \
+        SDL_MENU_ITEM_SEPARATOR,                                                \
+        {   .string   = "Display",                                              \
+            .type     = MENU_ENTRY_OTHER,                                       \
+            .callback = sd2iec_display_callback,                                \
+            .data     = (ui_callback_data_t)(x << 8) },                         \
+        {   .string   = "       ",                                              \
+            .type     = MENU_ENTRY_OTHER,                                       \
+            .callback = sd2iec_display_callback,                                \
+            .data     = (ui_callback_data_t)((x << 8) | 1) },                   \
+        {   .string   = "       ",                                              \
+            .type     = MENU_ENTRY_OTHER,                                       \
+            .callback = sd2iec_display_callback,                                \
+            .data     = (ui_callback_data_t)((x << 8) | 2) },                   \
+        {   .string   = "       ",                                              \
+            .type     = MENU_ENTRY_OTHER,                                       \
+            .callback = sd2iec_display_callback,                                \
+            .data     = (ui_callback_data_t)((x << 8) | 3) },                   \
+        SDL_MENU_LIST_END                                                       \
+    };
+
+/* One line of the display */
+static UI_MENU_CALLBACK(sd2iec_display_callback)
+{
+    static char line[32];
+    int data = vice_ptr_to_int(param);
+    char *text = drive_get_display((unsigned int)(data >> 8) - DRIVE_UNIT_MIN);
+    char *start = text;
+    char *end;
+    int i;
+
+    line[0] = 0;
+    if (text != NULL) {
+        for (i = data & 3; i > 0 && start != NULL; i--) {
+            start = strchr(start, '\n');
+            start = start != NULL ? start + 1 : NULL;
+        }
+        if (start != NULL) {
+            end = strchr(start, '\n');
+            snprintf(line, sizeof(line), "%.*s", end != NULL ? (int)(end - start) : (int)strlen(start), start);
+        }
+        lib_free(text);
+    } else if (!(data & 3)) {
+        strcpy(line, "none");
+    }
+    return line;
+}
+
+DRIVE_SD2IEC_MENU(8)
+DRIVE_SD2IEC_MENU(9)
+DRIVE_SD2IEC_MENU(10)
+DRIVE_SD2IEC_MENU(11)
+
 /* CAUTION: the position of the menu items is hardcoded in uidrive_menu_create() */
 
 #define DRIVE_SETTINGS_OFFSET_DRIVE_D1_R0  12
@@ -1111,6 +1250,7 @@ UI_MENU_DEFINE_STRING(Drive11FixedSize)
 #define DRIVE_SETTINGS_OFFSET_DRIVE_VDRIVE 15
 #define DRIVE_SETTINGS_OFFSET_IEEE_END     15
 #define DRIVE_SETTINGS_OFFSET_DRIVE_RTC    19
+#define DRIVE_SETTINGS_OFFSET_DRIVE_SD2IEC 20
 
 #define DRIVE_MENU(x)                                                           \
     static ui_menu_entry_t drive_##x##_menu[] = {                               \
@@ -1177,6 +1317,10 @@ UI_MENU_DEFINE_STRING(Drive11FixedSize)
 /* 19 */{   .string   = "Save Drive " #x" CMD RTC data",                        \
             .type     = MENU_ENTRY_RESOURCE_TOGGLE,                             \
             .callback = toggle_Drive##x##RTCSave_callback },                    \
+/* 20 */{   .string   = "sd2iec",                                               \
+            .type     = MENU_ENTRY_SUBMENU,                                     \
+            .callback = submenu_callback,                                       \
+            .data     = (ui_callback_data_t)drive_##x##_sd2iec_menu },          \
         SDL_MENU_LIST_END                                                       \
     };
 
@@ -1620,10 +1764,14 @@ void uidrive_menu_create(int has_driveport)
         memset(&drive_11_parallel_menu[newend], 0, sizeof(ui_menu_entry_t));
 
         if (machine_class == VICE_MACHINE_PET || machine_class == VICE_MACHINE_CBM5x0 || machine_class == VICE_MACHINE_CBM6x0) {
-            memset(&drive_8_menu[DRIVE_SETTINGS_OFFSET_IEEE_END], 0 , sizeof(ui_menu_entry_t));
-            memset(&drive_9_menu[DRIVE_SETTINGS_OFFSET_IEEE_END], 0 , sizeof(ui_menu_entry_t));
-            memset(&drive_10_menu[DRIVE_SETTINGS_OFFSET_IEEE_END], 0 , sizeof(ui_menu_entry_t));
-            memset(&drive_11_menu[DRIVE_SETTINGS_OFFSET_IEEE_END], 0 , sizeof(ui_menu_entry_t));
+            drive_8_menu[DRIVE_SETTINGS_OFFSET_IEEE_END] = drive_8_menu[DRIVE_SETTINGS_OFFSET_DRIVE_SD2IEC];
+            memset(&drive_8_menu[DRIVE_SETTINGS_OFFSET_IEEE_END + 1], 0 , sizeof(ui_menu_entry_t));
+            drive_9_menu[DRIVE_SETTINGS_OFFSET_IEEE_END] = drive_9_menu[DRIVE_SETTINGS_OFFSET_DRIVE_SD2IEC];
+            memset(&drive_9_menu[DRIVE_SETTINGS_OFFSET_IEEE_END + 1], 0 , sizeof(ui_menu_entry_t));
+            drive_10_menu[DRIVE_SETTINGS_OFFSET_IEEE_END] = drive_10_menu[DRIVE_SETTINGS_OFFSET_DRIVE_SD2IEC];
+            memset(&drive_10_menu[DRIVE_SETTINGS_OFFSET_IEEE_END + 1], 0 , sizeof(ui_menu_entry_t));
+            drive_11_menu[DRIVE_SETTINGS_OFFSET_IEEE_END] = drive_11_menu[DRIVE_SETTINGS_OFFSET_DRIVE_SD2IEC];
+            memset(&drive_11_menu[DRIVE_SETTINGS_OFFSET_IEEE_END + 1], 0 , sizeof(ui_menu_entry_t));
         }
 
         drive_8_menu[DRIVE_SETTINGS_OFFSET_DRIVE_D1_R0].status = drive_is_dualdrive_by_devnr(8) ? MENU_STATUS_ACTIVE : MENU_STATUS_INACTIVE;

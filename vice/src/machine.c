@@ -184,6 +184,7 @@ void machine_powerup(void)
     DBG(("machine_powerup clk:%08x %s", maincpu_clk, (maincpu_clk == powerup_clk) ? "(skip mem init)":"init memory" ));
 
     machine_specific_powerup();
+    drive_powerup();
 
     /* some functions we can omit, if the cpu did not run since last call */
     if (maincpu_clk != powerup_clk) {

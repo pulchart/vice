@@ -63,6 +63,7 @@ libwidgets_a_SOURCES = \
 	drivedoswidget.c \
 	driveextendpolicywidget.c \
 	drivefixedsizewidget.c \
+	drivesd2iecwidget.c \
 	drivefsdevicewidget.c \
 	driveidlemethodwidget.c \
 	drivemodelwidget.c \
@@ -241,6 +242,7 @@ EXTRA_DIST = \
 	drivedoswidget.h \
 	driveextendpolicywidget.h \
 	drivefixedsizewidget.h \
+	drivesd2iecwidget.h \
 	drivefsdevicewidget.h \
 	driveidlemethodwidget.h \
 	drivemodelwidget.h \

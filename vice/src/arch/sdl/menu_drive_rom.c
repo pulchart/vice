@@ -51,6 +51,28 @@ UI_MENU_DEFINE_FILE_STRING(DosName1001)
 UI_MENU_DEFINE_FILE_STRING(DosName9000)
 UI_MENU_DEFINE_FILE_STRING(DosName1571cr)
 UI_MENU_DEFINE_FILE_STRING(DosName1551)
+UI_MENU_DEFINE_FILE_STRING(DosNameSD2IECLarsP)
+UI_MENU_DEFINE_FILE_STRING(DosNameSD2IECLarsPLCD)
+UI_MENU_DEFINE_FILE_STRING(DosNameSD2IECLarsPOLED)
+UI_MENU_DEFINE_FILE_STRING(DosNameSD2IECEvo2)
+UI_MENU_DEFINE_FILE_STRING(DosNameSD2IECEvo2LCD)
+UI_MENU_DEFINE_FILE_STRING(DosNameSD2IECEvo2OLED)
+UI_MENU_DEFINE_FILE_STRING(DosNameSD2IECPlus)
+UI_MENU_DEFINE_FILE_STRING(DosNameSD2IECSW1)
+UI_MENU_DEFINE_FILE_STRING(DosNameSD2IECSW2)
+UI_MENU_DEFINE_FILE_STRING(DosNameSD2IECPetSDPlus)
+UI_MENU_DEFINE_FILE_STRING(DosNameSD2IECCbmSDMini)
+UI_MENU_DEFINE_STRING(EEPROMNameSD2IECLarsP)
+UI_MENU_DEFINE_STRING(EEPROMNameSD2IECLarsPLCD)
+UI_MENU_DEFINE_STRING(EEPROMNameSD2IECLarsPOLED)
+UI_MENU_DEFINE_STRING(EEPROMNameSD2IECEvo2)
+UI_MENU_DEFINE_STRING(EEPROMNameSD2IECEvo2LCD)
+UI_MENU_DEFINE_STRING(EEPROMNameSD2IECEvo2OLED)
+UI_MENU_DEFINE_STRING(EEPROMNameSD2IECPlus)
+UI_MENU_DEFINE_STRING(EEPROMNameSD2IECSW1)
+UI_MENU_DEFINE_STRING(EEPROMNameSD2IECSW2)
+UI_MENU_DEFINE_STRING(EEPROMNameSD2IECPetSDPlus)
+UI_MENU_DEFINE_STRING(EEPROMNameSD2IECCbmSDMini)
 
 #define DRIVE_ROM_1540_ITEM                                         \
     {   .string   = "1540 ROM file",                                \
@@ -170,6 +192,50 @@ UI_MENU_DEFINE_FILE_STRING(DosName1551)
         .callback = file_string_DosName9000_callback,               \
         .data     = (ui_callback_data_t)"Select D9090/60 ROM image" \
     }
+
+#define SD2IEC_FIRMWARE(text, board)                                \
+    {   .string   = text,                                           \
+        .type     = MENU_ENTRY_DIALOG,                              \
+        .callback = file_string_DosNameSD2IEC##board##_callback,    \
+        .data     = (ui_callback_data_t)"Select sd2iec firmware"    \
+    }
+
+const ui_menu_entry_t sd2iec_rom_menu[] = {
+    SD2IEC_FIRMWARE("LarsP", LarsP),
+    SD2IEC_FIRMWARE("LarsP LCD", LarsPLCD),
+    SD2IEC_FIRMWARE("LarsP OLED", LarsPOLED),
+    SD2IEC_FIRMWARE("evo2", Evo2),
+    SD2IEC_FIRMWARE("evo2 LCD", Evo2LCD),
+    SD2IEC_FIRMWARE("evo2 OLED", Evo2OLED),
+    SD2IEC_FIRMWARE("sd2iec-plus", Plus),
+    SD2IEC_FIRMWARE("sw1", SW1),
+    SD2IEC_FIRMWARE("sw2", SW2),
+    SD2IEC_FIRMWARE("petSD+", PetSDPlus),
+    SD2IEC_FIRMWARE("cbmSD-mini", CbmSDMini),
+    SDL_MENU_LIST_END
+};
+
+#define SD2IEC_EEPROM(text, board)                                  \
+    {   .string   = text,                                           \
+        .type     = MENU_ENTRY_RESOURCE_STRING,                     \
+        .callback = string_EEPROMNameSD2IEC##board##_callback,      \
+        .data     = (ui_callback_data_t)"Set sd2iec EEPROM file"    \
+    }
+
+const ui_menu_entry_t sd2iec_eeprom_menu[] = {
+    SD2IEC_EEPROM("LarsP", LarsP),
+    SD2IEC_EEPROM("LarsP LCD", LarsPLCD),
+    SD2IEC_EEPROM("LarsP OLED", LarsPOLED),
+    SD2IEC_EEPROM("evo2", Evo2),
+    SD2IEC_EEPROM("evo2 LCD", Evo2LCD),
+    SD2IEC_EEPROM("evo2 OLED", Evo2OLED),
+    SD2IEC_EEPROM("sd2iec-plus", Plus),
+    SD2IEC_EEPROM("sw1", SW1),
+    SD2IEC_EEPROM("sw2", SW2),
+    SD2IEC_EEPROM("petSD+", PetSDPlus),
+    SD2IEC_EEPROM("cbmSD-mini", CbmSDMini),
+    SDL_MENU_LIST_END
+};
 
 const ui_menu_entry_t c128_drive_rom_menu[] = {
     DRIVE_ROM_1540_ITEM,

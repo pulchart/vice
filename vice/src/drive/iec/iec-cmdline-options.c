@@ -32,6 +32,7 @@
 #include "drive.h"
 #include "iec-cmdline-options.h"
 #include "lib.h"
+#include "sd2iec.h"
 
 static const cmdline_option_t cmdline_options[] =
 {
@@ -152,6 +153,10 @@ int iec_cmdline_options_init(void)
             lib_free(cmd_drive[i].name);
             lib_free(cmd_drive[i].resource_name);
         }
+    }
+
+    if (sd2iec_cmdline_options_init() < 0) {
+        return -1;
     }
 
     return cmdline_register_options(cmdline_options);

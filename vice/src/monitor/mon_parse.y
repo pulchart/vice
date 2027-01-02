@@ -156,7 +156,7 @@ void set_yydebug(int val);
 %token CMD_COMMENT CMD_LIST CMD_STOPWATCH RESET
 %token CMD_KEYMATRIX CMD_JOYSTICK KEY_RESTORE
 %token CMD_EXPORT CMD_AUTOSTART CMD_AUTOLOAD CMD_MAINCPU_TRACE
-%token CMD_WARP
+%token CMD_WARP CMD_SD2IEC
 %token CMD_PROFILE FLAT GRAPH FUNC DEPTH DISASS PROFILE_CONTEXT CLEAR
 %token<str> CMD_LABEL_ASGN
 %token<i> L_PAREN R_PAREN ARG_IMMEDIATE REG_A REG_X REG_Y COMMA INST_SEP
@@ -685,6 +685,8 @@ disk_rules: CMD_LOAD filename device_num opt_address end_cmd
             { mon_drive_list(-1); }
           | CMD_LIST device_num end_cmd
             { mon_drive_list($2); }
+          | CMD_SD2IEC rest_of_line end_cmd
+            { mon_drive_sd2iec($2); }
           | CMD_ATTACH filename expression end_cmd
             { mon_attach($2,$3); }
           | CMD_DETACH expression end_cmd

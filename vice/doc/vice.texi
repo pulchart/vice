@@ -3411,6 +3411,38 @@ system/window manager. Mappings using @code{<Alt>} or
 @tab Toggle SCPU Speed switch
 @item @code{screenshot-quicksave}
 @tab Quicksave screenshot
+@item @code{sd2iec-home-10}
+@tab Press both buttons of sd2iec 10
+@item @code{sd2iec-home-11}
+@tab Press both buttons of sd2iec 11
+@item @code{sd2iec-home-8}
+@tab Press both buttons of sd2iec 8
+@item @code{sd2iec-home-9}
+@tab Press both buttons of sd2iec 9
+@item @code{sd2iec-next-10}
+@tab Press button Next of sd2iec 10
+@item @code{sd2iec-next-11}
+@tab Press button Next of sd2iec 11
+@item @code{sd2iec-next-8}
+@tab Press button Next of sd2iec 8
+@item @code{sd2iec-next-9}
+@tab Press button Next of sd2iec 9
+@item @code{sd2iec-prev-10}
+@tab Press button Prev of sd2iec 10
+@item @code{sd2iec-prev-11}
+@tab Press button Prev of sd2iec 11
+@item @code{sd2iec-prev-8}
+@tab Press button Prev of sd2iec 8
+@item @code{sd2iec-prev-9}
+@tab Press button Prev of sd2iec 9
+@item @code{sd2iec-select-10}
+@tab Press button Select of sd2iec 10
+@item @code{sd2iec-select-11}
+@tab Press button Select of sd2iec 11
+@item @code{sd2iec-select-8}
+@tab Press button Select of sd2iec 8
+@item @code{sd2iec-select-9}
+@tab Press button Select of sd2iec 9
 @item @code{settings-default}
 @tab Restore default settings
 @item @code{settings-dialog}
@@ -7019,6 +7051,7 @@ values are @code{1541} [all emulators except xcbm2, xcbm5x0, xpet and vsid],
 @code{4000} [all emulators except xcbm2, xcbm5x0, xpet and vsid],
 @code{4040} [all emulators except x64dtv, xplus4 and vsid],
 @code{4844} (CMD HD) [all emulators except xcbm2, xcbm5x0, xpet and vsid],
+@code{5344} (sd2iec) [all emulators except vsid],
 @code{8050} [all emulators except x64dtv, xplus4 and vsid],
 @code{8250} [all emulators except x64dtv, xplus4 and vsid].
 @code{9000} [all emulators except x64dtv, xplus4 and vsid].
@@ -7214,6 +7247,54 @@ A value of "0" will report back the current image size.
 Values may also be followed by the suffix "K", "M", or "G" for kilobyte,
 megabyte, and gigabyte respectively. Default is "8G".
 
+@vindex Drive8SD2IECCard
+@vindex Drive9SD2IECCard
+@vindex Drive10SD2IECCard
+@vindex Drive11SD2IECCard
+@item Drive8SD2IECCard
+@itemx Drive9SD2IECCard
+@itemx Drive10SD2IECCard
+@itemx Drive11SD2IECCard
+String specifying the image file of the SD card in the sd2iec. An image that
+cannot be written is a write protected card.
+
+@vindex Drive8SD2IECBoard
+@vindex Drive9SD2IECBoard
+@vindex Drive10SD2IECBoard
+@vindex Drive11SD2IECBoard
+@item Drive8SD2IECBoard
+@itemx Drive9SD2IECBoard
+@itemx Drive10SD2IECBoard
+@itemx Drive11SD2IECBoard
+Integer specifying the board of the sd2iec
+(0: LarsP, 1: LarsP LCD, 2: LarsP OLED, 3: evo2, 4: evo2 LCD, 5: evo2 OLED,
+6: sd2iec-plus, 7: sw1, 8: sw2, 9: petSD+, 10: cbmSD-mini). The board selects the firmware and the display. Only the
+petSD+ and the cbmSD-mini have an IEEE-488 bus, the petSD+ is the default of
+xpet, xcbm2 and xcbm5x0.
+
+@vindex Drive8SD2IECLCD
+@vindex Drive9SD2IECLCD
+@vindex Drive10SD2IECLCD
+@vindex Drive11SD2IECLCD
+@item Drive8SD2IECLCD
+@itemx Drive9SD2IECLCD
+@itemx Drive10SD2IECLCD
+@itemx Drive11SD2IECLCD
+Integer specifying the controller of the LCD on the sd2iec boards LarsP LCD and
+evo2 LCD (0: HD44780, 1: ST7036). The firmware can set the contrast of the ST7036.
+
+@vindex Drive8SD2IECClock
+@vindex Drive9SD2IECClock
+@vindex Drive10SD2IECClock
+@vindex Drive11SD2IECClock
+@item Drive8SD2IECClock
+@itemx Drive9SD2IECClock
+@itemx Drive10SD2IECClock
+@itemx Drive11SD2IECClock
+Integer specifying the clock chip of the sd2iec (0: DS1307, 1: DS3231,
+2: PCF8583, 3: none). The boards LarsP LCD, LarsP OLED, sw1 and cbmSD-mini have
+no clock, and only the firmware of LarsP, sw2 and petSD+ knows the PCF8583.
+
 @vindex DosName1540
 @vindex DosName1541
 @vindex DosName1541ii
@@ -7234,6 +7315,60 @@ megabyte, and gigabyte respectively. Default is "8G".
 @itemx DosNameCMDHD
 Strings specifying the names of the ROM images for the drive emulation.
 (all emulators except xcbm2, xcbm5x0, xpet and vsid)
+
+@vindex DosNameSD2IECLarsP
+@vindex DosNameSD2IECLarsPLCD
+@vindex DosNameSD2IECLarsPOLED
+@vindex DosNameSD2IECEvo2
+@vindex DosNameSD2IECEvo2LCD
+@vindex DosNameSD2IECEvo2OLED
+@vindex DosNameSD2IECPlus
+@vindex DosNameSD2IECSW1
+@vindex DosNameSD2IECSW2
+@vindex DosNameSD2IECPetSDPlus
+@vindex DosNameSD2IECCbmSDMini
+@item DosNameSD2IECLarsP
+@itemx DosNameSD2IECLarsPLCD
+@itemx DosNameSD2IECLarsPOLED
+@itemx DosNameSD2IECEvo2
+@itemx DosNameSD2IECEvo2LCD
+@itemx DosNameSD2IECEvo2OLED
+@itemx DosNameSD2IECPlus
+@itemx DosNameSD2IECSW1
+@itemx DosNameSD2IECSW2
+@itemx DosNameSD2IECPetSDPlus
+@itemx DosNameSD2IECCbmSDMini
+Strings specifying the names of the firmware files (.bin) for the boards of the
+sd2iec. VICE does not include them.
+(all emulators except vsid)
+
+@vindex EEPROMNameSD2IECLarsP
+@vindex EEPROMNameSD2IECLarsPLCD
+@vindex EEPROMNameSD2IECLarsPOLED
+@vindex EEPROMNameSD2IECEvo2
+@vindex EEPROMNameSD2IECEvo2LCD
+@vindex EEPROMNameSD2IECEvo2OLED
+@vindex EEPROMNameSD2IECPlus
+@vindex EEPROMNameSD2IECSW1
+@vindex EEPROMNameSD2IECSW2
+@vindex EEPROMNameSD2IECPetSDPlus
+@vindex EEPROMNameSD2IECCbmSDMini
+@item EEPROMNameSD2IECLarsP
+@itemx EEPROMNameSD2IECLarsPLCD
+@itemx EEPROMNameSD2IECLarsPOLED
+@itemx EEPROMNameSD2IECEvo2
+@itemx EEPROMNameSD2IECEvo2LCD
+@itemx EEPROMNameSD2IECEvo2OLED
+@itemx EEPROMNameSD2IECPlus
+@itemx EEPROMNameSD2IECSW1
+@itemx EEPROMNameSD2IECSW2
+@itemx EEPROMNameSD2IECPetSDPlus
+@itemx EEPROMNameSD2IECCbmSDMini
+Strings specifying the files for the EEPROM of the sd2iec boards, which has their settings.
+A name without a directory is in the directory for the state of VICE, for example
+@file{~/.local/state/vice}. A missing file is created with the first change. A file that
+is not such an EEPROM is not used and stays unchanged. With an empty
+name the settings are lost when the emulator ends.
 
 @vindex DosName1551
 @item DosName1551
@@ -7356,6 +7491,7 @@ Possible values for @code{TYPE} are
 @code{2000} [all emulators except xcbm2, xcbm5x0, xpet and vsid],
 @code{4000} [all emulators except xcbm2, xcbm5x0, xpet and vsid],
 @code{4844} (meaning CMD HD) [all emulators except xcbm2, xcbm5x0, xpet and vsid],
+@code{5344} (meaning sd2iec) [all emulators except vsid],
 @code{2031} [all emulators except x64dtv, xplus4 and vsid],
 @code{2040} [all emulators except x64dtv, xplus4 and vsid],
 @code{3040} [all emulators except x64dtv, xplus4 and vsid],
@@ -7530,7 +7666,103 @@ Specify the ROM name for the FD4000 emulation
 @item -dosCMDHD <name>
 Specify the boot ROM name for the CMD HD emulation
 (@code{DosNameCMDHD}).
-(all emulators except xcbm2, xcbm5x0, xpet and vsid)
+
+@findex -dossd2ieclarsp
+@findex -dossd2ieclarsplcd
+@findex -dossd2ieclarspoled
+@findex -dossd2iecevo2
+@findex -dossd2iecevo2lcd
+@findex -dossd2iecevo2oled
+@findex -dossd2iecplus
+@findex -dossd2iecsw1
+@findex -dossd2iecsw2
+@findex -dossd2iecpetsdplus
+@findex -dossd2ieccbmsdmini
+@item -dossd2ieclarsp <name>
+@itemx -dossd2ieclarsplcd <name>
+@itemx -dossd2ieclarspoled <name>
+@itemx -dossd2iecevo2 <name>
+@itemx -dossd2iecevo2lcd <name>
+@itemx -dossd2iecevo2oled <name>
+@itemx -dossd2iecplus <name>
+@itemx -dossd2iecsw1 <name>
+@itemx -dossd2iecsw2 <name>
+@itemx -dossd2iecpetsdplus <name>
+@itemx -dossd2ieccbmsdmini <name>
+Specify the firmware name for each board of the sd2iec
+(@code{DosNameSD2IECLarsP}, @code{DosNameSD2IECLarsPLCD}, @code{DosNameSD2IECLarsPOLED}, @code{DosNameSD2IECEvo2}, @code{DosNameSD2IECEvo2LCD}, @code{DosNameSD2IECEvo2OLED}, @code{DosNameSD2IECPlus}, @code{DosNameSD2IECSW1}, @code{DosNameSD2IECSW2}, @code{DosNameSD2IECPetSDPlus}, @code{DosNameSD2IECCbmSDMini}).
+
+@findex -eepromsd2ieclarsp
+@findex -eepromsd2ieclarsplcd
+@findex -eepromsd2ieclarspoled
+@findex -eepromsd2iecevo2
+@findex -eepromsd2iecevo2lcd
+@findex -eepromsd2iecevo2oled
+@findex -eepromsd2iecplus
+@findex -eepromsd2iecsw1
+@findex -eepromsd2iecsw2
+@findex -eepromsd2iecpetsdplus
+@findex -eepromsd2ieccbmsdmini
+@item -eepromsd2ieclarsp <name>
+@itemx -eepromsd2ieclarsplcd <name>
+@itemx -eepromsd2ieclarspoled <name>
+@itemx -eepromsd2iecevo2 <name>
+@itemx -eepromsd2iecevo2lcd <name>
+@itemx -eepromsd2iecevo2oled <name>
+@itemx -eepromsd2iecplus <name>
+@itemx -eepromsd2iecsw1 <name>
+@itemx -eepromsd2iecsw2 <name>
+@itemx -eepromsd2iecpetsdplus <name>
+@itemx -eepromsd2ieccbmsdmini <name>
+Specify name of the EEPROM file of the sd2iec boards
+(@code{EEPROMNameSD2IECLarsP}, @code{EEPROMNameSD2IECLarsPLCD}, @code{EEPROMNameSD2IECLarsPOLED}, @code{EEPROMNameSD2IECEvo2}, @code{EEPROMNameSD2IECEvo2LCD}, @code{EEPROMNameSD2IECEvo2OLED}, @code{EEPROMNameSD2IECPlus}, @code{EEPROMNameSD2IECSW1}, @code{EEPROMNameSD2IECSW2}, @code{EEPROMNameSD2IECPetSDPlus}, @code{EEPROMNameSD2IECCbmSDMini}).
+
+@findex -drive8sd2ieccard
+@findex -drive9sd2ieccard
+@findex -drive10sd2ieccard
+@findex -drive11sd2ieccard
+@item -drive8sd2ieccard <name>
+@itemx -drive9sd2ieccard <name>
+@itemx -drive10sd2ieccard <name>
+@itemx -drive11sd2ieccard <name>
+Specify name of the SD card image of the sd2iec
+(@code{Drive8SD2IECCard}, @code{Drive9SD2IECCard}, @code{Drive10SD2IECCard}, @code{Drive11SD2IECCard}).
+
+@findex -drive8sd2iecboard
+@findex -drive9sd2iecboard
+@findex -drive10sd2iecboard
+@findex -drive11sd2iecboard
+@item -drive8sd2iecboard <board>
+@itemx -drive9sd2iecboard <board>
+@itemx -drive10sd2iecboard <board>
+@itemx -drive11sd2iecboard <board>
+Set board of the sd2iec
+(@code{Drive8SD2IECBoard}, @code{Drive9SD2IECBoard}, @code{Drive10SD2IECBoard}, @code{Drive11SD2IECBoard}).
+(all emulators except vsid)
+
+@findex -drive8sd2ieclcd
+@findex -drive9sd2ieclcd
+@findex -drive10sd2ieclcd
+@findex -drive11sd2ieclcd
+@item -drive8sd2ieclcd <controller>
+@itemx -drive9sd2ieclcd <controller>
+@itemx -drive10sd2ieclcd <controller>
+@itemx -drive11sd2ieclcd <controller>
+Set LCD controller of the sd2iec boards LarsP LCD and evo2 LCD
+(@code{Drive8SD2IECLCD}, @code{Drive9SD2IECLCD}, @code{Drive10SD2IECLCD}, @code{Drive11SD2IECLCD}).
+(all emulators except vsid)
+
+@findex -drive8sd2iecclock
+@findex -drive9sd2iecclock
+@findex -drive10sd2iecclock
+@findex -drive11sd2iecclock
+@item -drive8sd2iecclock <chip>
+@itemx -drive9sd2iecclock <chip>
+@itemx -drive10sd2iecclock <chip>
+@itemx -drive11sd2iecclock <chip>
+Set clock chip of the sd2iec
+(@code{Drive8SD2IECClock}, @code{Drive9SD2IECClock}, @code{Drive10SD2IECClock}, @code{Drive11SD2IECClock}).
+(all emulators except vsid)
 
 @findex -dos2031
 @item -dos2031 <name>
@@ -21683,6 +21915,10 @@ device is 0, the file is read from the file system.
 @itemx bv "<filename>" <device> <address>
 Compare the specified file with memory at the specified address.
 If device is 0, the file is read from the file system.
+
+@item sd2iec <device> [next|prev|home|select]
+Show the display of an sd2iec and the problems with its files, or press one
+of its buttons. @code{home} presses Next and Prev together.
 
 @item tapectrl <command>
 Control the datasette. @code{command}:
