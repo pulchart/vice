@@ -1,0 +1,29 @@
+name: build
+
+on:
+  push:
+    branches: [jpu]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.ui }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        ui: [headless, gtk3]
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build
+        run: make ${{ matrix.ui }}
+
+      - name: Test
+        if: matrix.ui == 'headless'
+        run: make test
